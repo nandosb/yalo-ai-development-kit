@@ -20,16 +20,33 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 
 2. **Fetch the PRD** from Notion using the MCP. Read it completely.
 
-3. **Identify which repositories** from workspace.yaml are relevant to this
+3. **Validate the PRD is complete.** Scan the entire document for any sections
+   that require human intervention. Look for ALL of the following markers:
+   - `⚠️ NEEDS HUMAN INPUT` or `NEEDS HUMAN INPUT`
+   - Open Questions marked as unresolved (`OQ-x` items without an answer)
+   - Sections containing `TBD`, `TODO`, `[placeholder]`, or `[to be defined]`
+   - Empty or stub sections (e.g. a heading with no content underneath)
+   - Business Case section (Section 2) missing numbers or KPIs
+
+   If ANY unresolved items are found:
+   - List **every single one** to the user, grouped by section, including the
+     exact marker text and its location in the document.
+   - Tell the user: "The PRD has unresolved items that must be completed before
+     a Scoping Document can be generated. Please resolve them in Notion and
+     re-run this skill."
+   - **STOP. Do NOT proceed.** Do not generate a partial scoping doc.
+     Do not skip or assume answers for unresolved items.
+
+4. **Identify which repositories** from workspace.yaml are relevant to this
    feature. If unclear, ask the user.
 
-4. **For each relevant repository**, read its `CLAUDE.md` to understand
+5. **For each relevant repository**, read its `CLAUDE.md` to understand
    architecture, patterns, and constraints.
 
-5. **If a scoping doc template is configured** in workspace.yaml, fetch and
+6. **If a scoping doc template is configured** in workspace.yaml, fetch and
    follow its structure. Otherwise, use the default structure below.
 
-6. **Generate the Scoping Document:**
+7. **Generate the Scoping Document:**
 
    ### Title: Scoping — <Feature Name>
    ### PRD Reference: [link to PRD]
@@ -61,18 +78,17 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    ### 6. Affected Services
    Table: Service | Changes Required | Estimated Complexity (S/M/L)
 
-7. **Create a new Notion page** under the workspace home directory.
+8. **Create a new Notion page** under the workspace home directory.
    Title format: `Scoping: <Feature Name>`.
 
-8. **Return the Notion page URL** to the user.
+9. **Return the Notion page URL** to the user.
 
 ## Important
 
 - Ground the scoping doc in the actual codebase. Reference specific services,
   modules, and patterns from the repo CLAUDE.md files.
-- If the PRD has gaps that prevent scoping (e.g., missing Business Case numbers,
-  unclear requirements, unresolved blocking Open Questions marked as OQ-x),
-  flag them explicitly using the PRD's ID scheme for traceability. Do not fill
+- The validation in step 3 ensures the PRD is complete before generation begins.
+  If validation was somehow bypassed, STOP and re-run validation. Do not fill
   in assumptions silently.
 - Milestones must be concrete and ordered. "Build the thing" is not a milestone.
 - When referencing PRD requirements in the scoping doc, use the PRD's REQ-xx

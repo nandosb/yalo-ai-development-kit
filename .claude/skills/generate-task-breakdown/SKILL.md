@@ -25,12 +25,34 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Jot Down document
 3. **Fetch the Jot Down** from Notion via MCP. Also fetch linked Scoping Doc
    and PRD for full context.
 
-4. **Decompose the Jot Down into implementable tasks.** Each task must be:
+4. **Validate that the Jot Down, Scoping Doc, and PRD are all complete.** Scan
+   all three documents for any sections that require human intervention. Look
+   for ALL of the following markers in each document:
+   - `⚠️ NEEDS HUMAN INPUT` or `NEEDS HUMAN INPUT`
+   - Open Questions marked as unresolved (`OQ-x` items without an answer)
+   - Sections containing `TBD`, `TODO`, `[placeholder]`, or `[to be defined]`
+   - Empty or stub sections (e.g. a heading with no content underneath)
+   - Unresolved risks without mitigations
+   - Incomplete API specs, missing schemas, or undefined error responses
+     in the Jot Down
+   - PRD requirements (`REQ-xx`) or Scoping Doc milestones referenced but
+     incomplete in their source documents
+
+   If ANY unresolved items are found in any document:
+   - List **every single one** to the user, grouped by document and section,
+     including the exact marker text and its location.
+   - Tell the user: "The source documents have unresolved items that must be
+     completed before a task breakdown can be generated. Please resolve them
+     in Notion and re-run this skill."
+   - **STOP. Do NOT proceed.** Do not create any Linear issues.
+     Do not skip or assume answers for unresolved items.
+
+5. **Decompose the Jot Down into implementable tasks.** Each task must be:
    - Small enough to be a single PR (≤ ~300 lines changed)
    - Self-contained: it can be implemented, tested, and reviewed independently
    - Clearly scoped: an engineer (or coding agent) can start without ambiguity
 
-5. **For each task, define:**
+6. **For each task, define:**
    - **Title**: Verb-first, concise (e.g. "Add `status` field to Order model")
    - **Description**: What to implement, with references to Jot Down sections.
      Include specific file paths, function names, and patterns to follow.
@@ -40,21 +62,21 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Jot Down document
    - **Repository**: Which repo from workspace.yaml this task belongs to.
    - **Labels**: `ai-sdlc`, plus language label (e.g. `golang`, `typescript`).
 
-6. **Sequence the tasks** using dependency order. Identify the critical path.
+7. **Sequence the tasks** using dependency order. Identify the critical path.
    Group into milestones that match the Scoping Doc milestones.
 
-7. **Create a parent Linear issue** in the configured team **and project**:
+8. **Create a parent Linear issue** in the configured team **and project**:
    - Title: `[Feature Name] — Implementation`
    - Description: Summary with links to Jot Down, Scoping Doc, and PRD.
    - Label: `ai-sdlc`, `epic`
    - Project: The project selected by the user in step 2.
 
-8. **Create sub-issues** under the parent for each task, using the Linear MCP.
+9. **Create sub-issues** under the parent for each task, using the Linear MCP.
    Set dependencies between issues based on the sequencing.
    Every sub-issue MUST include the `project` field set to the project
    selected in step 2.
 
-9. **Report to the user:**
+10. **Report to the user:**
    - Total number of issues created
    - Critical path and estimated timeline (using PERT expected values)
    - Link to the parent Linear issue
@@ -72,7 +94,7 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Jot Down document
 
 - Task descriptions must be detailed enough for `/implement-task` to execute
   without additional context beyond the task description + repo CLAUDE.md.
-- If the Jot Down has sections marked as "NEEDS HUMAN INPUT", create a
-  placeholder task labeled `blocked` with a description of what's needed.
+- The validation in step 4 ensures no "NEEDS HUMAN INPUT" sections reach task
+  creation. If validation was somehow bypassed, STOP and re-run validation.
 - Estimate honestly. A 2-hour optimistic / 40-hour pessimistic task is a sign
   the task needs to be broken down further.
