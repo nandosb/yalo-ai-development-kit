@@ -173,6 +173,7 @@ alongside the repositories they work on:
 ### Prerequisites
 
 - [Claude Code](https://claude.com/claude-code) installed and authenticated
+- Node.js (v18+) and npm — required for the Playwright MCP server
 - Git SSH access to your team's repositories
 - Your team's Linear team name and Notion home page URL
 - (Optional) Figma account for `/generate-data-ui-inventory`
@@ -231,14 +232,16 @@ claude
 
 On first use, each MCP server will prompt you to authenticate:
 
-| Server | URL | Purpose |
-|--------|-----|---------|
-| Notion | `https://mcp.notion.com/mcp` | Read/write documents |
-| Linear | `https://mcp.linear.app/mcp` | Read/write issues |
-| Figma  | `https://mcp.figma.com/mcp`  | Read design files |
+| Server | Type | Purpose |
+|--------|------|---------|
+| Notion | Remote (OAuth) | Read/write documents |
+| Linear | Remote (OAuth) | Read/write issues |
+| Figma  | Remote (OAuth) | Read design files |
+| Playwright | Local (npx) | Browser automation |
 
-Run `/mcp` inside Claude Code to check connection status. You only need to
-authenticate once.
+Run `/mcp` inside Claude Code to check connection status. Remote servers
+require one-time OAuth authentication. Playwright runs locally via `npx`
+and auto-downloads browser binaries on first use (~150 MB, no auth needed).
 
 ### Updating the Toolkit
 

@@ -58,6 +58,10 @@
       "type": "url",
       "url": "https://mcp.figma.com/mcp",
       "name": "figma"
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@latest"]
     }
   }
 }

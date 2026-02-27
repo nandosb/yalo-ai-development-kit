@@ -7,6 +7,7 @@ machine. Total time: ~15 minutes.
 
 - [ ] Claude Code installed (see https://claude.com/claude-code)
 - [ ] Claude Code authenticated (run `claude` once to sign in)
+- [ ] Node.js (v18+) and npm installed — required for the Playwright MCP server
 - [ ] Git SSH access to your team's repositories
 - [ ] Your team's **Linear team name** (ask your EM if unsure)
 - [ ] A **Notion page URL** where AI-generated documents should go
@@ -87,18 +88,21 @@ Always start Claude Code from the project root — the directory containing
 
 ## Step 6 — Authenticate MCP Servers
 
-On first use, each MCP server will prompt you to authenticate:
+On first use, each remote MCP server will prompt you to authenticate:
 
-| Server | Purpose |
-|--------|---------|
-| Notion | Read/write PRDs, Scoping Docs, Jot Downs |
-| Linear | Read/write issues and projects |
-| Figma  | Read design files (for Data UI Inventory) |
+| Server | Type | Purpose |
+|--------|------|---------|
+| Notion | Remote (OAuth) | Read/write PRDs, Scoping Docs, Jot Downs |
+| Linear | Remote (OAuth) | Read/write issues and projects |
+| Figma  | Remote (OAuth) | Read design files (for Data UI Inventory) |
+| Playwright | Local (npx) | Browser automation for testing and inspection |
 
 Run `/mcp` inside Claude Code to check connection status. Follow the
-authentication links for any disconnected servers.
+authentication links for any disconnected remote servers.
 
-You only need to do this once. Credentials are stored locally.
+Remote server credentials are stored locally — you only need to authenticate
+once. Playwright runs locally via `npx` and requires no authentication. On
+first use it will automatically download browser binaries (~150 MB).
 
 ## Step 7 — Initialize Your Repositories
 
@@ -169,6 +173,11 @@ containing `workspace.yaml`, not from inside a repo.
 
 **MCP server not connected**
 Run `/mcp` and re-authenticate. Tokens can expire.
+
+**Playwright MCP fails to start**
+Ensure Node.js (v18+) is installed: `node --version`. The Playwright MCP runs
+via `npx` and will auto-download browser binaries on first use. If it fails,
+try running `npx @playwright/mcp@latest` manually to see the error.
 
 **Skills not showing up**
 Make sure `.claude/skills/` exists in your project directory. Re-copy
