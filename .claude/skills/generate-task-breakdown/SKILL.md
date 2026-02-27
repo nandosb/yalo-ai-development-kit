@@ -1,0 +1,78 @@
+---
+name: generate-task-breakdown
+description: Generate Linear issues with PERT sequencing from a Jot Down Implementation Spec
+disable-model-invocation: true
+---
+
+# /generate-task-breakdown
+
+Generate Linear issues with PERT sequencing from a Jot Down Implementation Spec.
+
+## Input
+
+$ARGUMENTS — A Notion URL or page ID pointing to an existing Jot Down document.
+
+## Procedure
+
+1. **Load workspace.yaml** from the monorepo root. Read the Linear team name.
+
+2. **Ask the user which Linear project to use.** Use the Linear MCP to list
+   available projects for the team (`mcp__linear__list_projects`). Present the
+   project names to the user via `AskUserQuestion` and let them pick one.
+   All issues created by this skill MUST belong to the selected project.
+   Do NOT proceed until the user has selected a project.
+
+3. **Fetch the Jot Down** from Notion via MCP. Also fetch linked Scoping Doc
+   and PRD for full context.
+
+4. **Decompose the Jot Down into implementable tasks.** Each task must be:
+   - Small enough to be a single PR (≤ ~300 lines changed)
+   - Self-contained: it can be implemented, tested, and reviewed independently
+   - Clearly scoped: an engineer (or coding agent) can start without ambiguity
+
+5. **For each task, define:**
+   - **Title**: Verb-first, concise (e.g. "Add `status` field to Order model")
+   - **Description**: What to implement, with references to Jot Down sections.
+     Include specific file paths, function names, and patterns to follow.
+   - **Acceptance criteria**: Testable conditions for "done".
+   - **PERT estimate**: Optimistic / Most Likely / Pessimistic (in hours)
+   - **Dependencies**: Which other tasks must be completed first.
+   - **Repository**: Which repo from workspace.yaml this task belongs to.
+   - **Labels**: `ai-sdlc`, plus language label (e.g. `golang`, `typescript`).
+
+6. **Sequence the tasks** using dependency order. Identify the critical path.
+   Group into milestones that match the Scoping Doc milestones.
+
+7. **Create a parent Linear issue** in the configured team **and project**:
+   - Title: `[Feature Name] — Implementation`
+   - Description: Summary with links to Jot Down, Scoping Doc, and PRD.
+   - Label: `ai-sdlc`, `epic`
+   - Project: The project selected by the user in step 2.
+
+8. **Create sub-issues** under the parent for each task, using the Linear MCP.
+   Set dependencies between issues based on the sequencing.
+   Every sub-issue MUST include the `project` field set to the project
+   selected in step 2.
+
+9. **Report to the user:**
+   - Total number of issues created
+   - Critical path and estimated timeline (using PERT expected values)
+   - Link to the parent Linear issue
+   - Any tasks where you were uncertain about scope or estimates
+
+## Task Decomposition Rules
+
+- Database schema changes are always separate tasks from API changes.
+- Test-only tasks are acceptable when backfilling coverage for existing code.
+- Feature flag setup is its own task.
+- Documentation updates are handled by the Documentator Agent, not as tasks.
+- Never create a task that spans multiple repositories.
+
+## Important
+
+- Task descriptions must be detailed enough for `/implement-task` to execute
+  without additional context beyond the task description + repo CLAUDE.md.
+- If the Jot Down has sections marked as "NEEDS HUMAN INPUT", create a
+  placeholder task labeled `blocked` with a description of what's needed.
+- Estimate honestly. A 2-hour optimistic / 40-hour pessimistic task is a sign
+  the task needs to be broken down further.
