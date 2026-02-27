@@ -1,0 +1,72 @@
+# =============================================================================
+# Yalo AI SDLC — Workspace Configuration
+# =============================================================================
+# This file defines the boundaries and global settings for all AI skills
+# and agents. Every skill MUST read this file before executing.
+#
+# Location: <monorepo-root>/workspace.yaml
+# =============================================================================
+
+workspace:
+  name: "yalo-ai-sdlc"
+  version: "1.0.0"
+
+# -----------------------------------------------------------------------------
+# Linear Configuration
+# -----------------------------------------------------------------------------
+linear:
+  team: "YOUR_TEAM_NAME"          # e.g. "Platform", "Commerce", "Growth"
+  # Optional: restrict to a specific project within the team
+  # project: "Q1 2026 — AI SDLC Rollout"
+
+# -----------------------------------------------------------------------------
+# Notion Configuration
+# -----------------------------------------------------------------------------
+notion:
+  # Parent page where PRDs, Scoping Docs, and Jot Downs will be created.
+  # Use the Notion page ID (UUID) or full URL.
+  home_directory: "https://www.notion.so/yalo/YOUR-PAGE-ID"
+  
+  # Templates (Notion page IDs) — skills use these as structural references
+  templates:
+    prd: "313d53382b2381549bf1d4c554ce074d"  # PRD v2 template — 11 sections with Business Case
+    scoping_doc: "0dad30066fac46ffb1de88f0c05c0e90"   # Link to your Scoping Doc template page
+    jotdown: "5697951897e647c6a70b446c2cbaeece"   # Link to your Jot Down template page
+
+# -----------------------------------------------------------------------------
+# Repositories — The AI workspace boundary
+# -----------------------------------------------------------------------------
+# CRITICAL: Agents and skills MUST NOT operate outside these directories.
+# Each entry is an absolute path to a cloned repository on the local machine.
+# The AI will refuse to read, write, or modify files outside these paths.
+# -----------------------------------------------------------------------------
+repositories:
+  - name: "api-gateway"
+    path: "/home/user/code/yalo/api-gateway"
+    
+  - name: "commerce-service"
+    path: "/home/user/code/yalo/commerce-service"
+    
+  - name: "web-app"
+    path: "/home/user/code/yalo/web-app"
+    
+  # Add all repositories that AI agents are allowed to work on.
+  # Remove the examples above and replace with your actual repos.
+
+# -----------------------------------------------------------------------------
+# Safety & Boundaries
+# -----------------------------------------------------------------------------
+safety:
+  # Files/directories that agents must NEVER modify, even within allowed repos
+  restricted_paths:
+    - ""
+  
+# Always require human review for PRs touching these patterns
+  mandatory_human_review:
+    - "**/.env*"
+
+  # Maximum files an agent can modify in a single PR
+  max_files_per_pr: 20
+
+  # Maximum lines changed in a single PR
+  max_lines_per_pr: 500
