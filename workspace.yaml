@@ -32,24 +32,26 @@ notion:
     prd: "313d53382b2381549bf1d4c554ce074d"  # PRD v2 template — 11 sections with Business Case
     scoping_doc: "0dad30066fac46ffb1de88f0c05c0e90"   # Link to your Scoping Doc template page
     jotdown: "5697951897e647c6a70b446c2cbaeece"   # Link to your Jot Down template page
+    data_ui_inventory: "314d53382b23819d9841cd911d8f511a"  # Data UI Inventory template — 7 sections with Components DB
 
 # -----------------------------------------------------------------------------
 # Repositories — The AI workspace boundary
 # -----------------------------------------------------------------------------
 # CRITICAL: Agents and skills MUST NOT operate outside these directories.
-# Each entry is an absolute path to a cloned repository on the local machine.
+# Each entry is a relative path from this project root to a cloned repository.
+# Repos are expected to be sibling directories (e.g. ./api-gateway).
 # The AI will refuse to read, write, or modify files outside these paths.
 # -----------------------------------------------------------------------------
 repositories:
   - name: "api-gateway"
-    path: "/home/user/code/yalo/api-gateway"
-    
+    path: "./api-gateway"
+
   - name: "commerce-service"
-    path: "/home/user/code/yalo/commerce-service"
-    
+    path: "./commerce-service"
+
   - name: "web-app"
-    path: "/home/user/code/yalo/web-app"
-    
+    path: "./web-app"
+
   # Add all repositories that AI agents are allowed to work on.
   # Remove the examples above and replace with your actual repos.
 
@@ -61,7 +63,7 @@ safety:
   restricted_paths:
     - ""
   
-# Always require human review for PRs touching these patterns
+  # Always require human review for PRs touching these patterns
   mandatory_human_review:
     - "**/.env*"
 
