@@ -1,14 +1,32 @@
-# Yalo AI Software Development Life Cycle (SDLC)    
+# Yalo AI Software Development Life Cycle (SDLC)
 
-This repository contains the skills (commands) and agent definitions that power
-Yalo's Agentic AI Software Development Lifecycle.
+This `.claude/` folder contains the skills, agents, and settings that power
+Yalo's Agentic AI Software Development Lifecycle. It is distributed from the
+`yalo-ai-development-kit` repository and copied into each engineer's project
+directory.
+
+## Project Directory Layout
+
+```
+~/code/yalo/<project>/          <-- run `claude` from here
+├── .claude/                    <-- this folder (copied from the kit repo)
+│   ├── skills/                 <-- slash commands (/generate-prd, etc.)
+│   ├── agents/                 <-- sub-agents (coding, test, documentator)
+│   ├── settings.json           <-- MCP servers + permissions
+│   └── CLAUDE.md               <-- this file
+├── workspace.yaml              <-- project config (editable)
+├── repo-a/                     <-- git clone (sibling)
+└── repo-b/                     <-- git clone (sibling)
+```
 
 ## How This Works
 
 - **Skills** live in `.claude/skills/` and are invoked as slash commands.
 - **Agents** live in `.claude/agents/` and are spawned as sub-agents via `Task`.
-- **workspace.yaml** at the root defines the workspace boundary: allowed repos,
-  Linear team, Notion home, and safety constraints.
+- **workspace.yaml** at the project root defines the workspace boundary:
+  allowed repos, Linear team, Notion home, and safety constraints.
+- **Repositories** are cloned as sibling directories and referenced by
+  relative paths in workspace.yaml (e.g. `./api-gateway`).
 
 ## Critical Rules
 
@@ -26,7 +44,16 @@ Yalo's Agentic AI Software Development Lifecycle.
 ## Workspace Configuration
 
 See `workspace.yaml` for:
-- Linear team name
+- Linear team name and project
 - Notion home directory for documents
-- List of allowed repositories with paths and languages
+- List of allowed repositories with relative paths
 - Safety boundaries and restricted paths
+
+## File Ownership
+
+Do NOT modify files inside `.claude/` directly. They are managed by the
+`yalo-ai-development-kit` repo and will be overwritten when you update.
+
+User-editable files:
+- `workspace.yaml` (project root) — your project configuration
+- `.claude/settings.local.json` — your personal permission overrides

@@ -22,7 +22,14 @@
       "Bash(go build *)",
       "Bash(npm run build*)",
       "Bash(npx tsc*)",
-      "Bash(gh pr create*)"
+      "Bash(gh pr create*)",
+      "mcp__claude_ai_Notion__notion-fetch",
+      "mcp__claude_ai_Notion__notion-create-database",
+      "mcp__claude_ai_Notion__notion-update-data-source",
+      "mcp__claude_ai_Notion__notion-create-page",
+      "mcp__claude_ai_Notion__notion-update-page",
+      "mcp__linear__linear-fetch",
+      "mcp__figma__figma-fetch"
     ],
     "deny": [
       "Bash(git push --force*)",
@@ -31,7 +38,9 @@
       "Bash(git branch -D*)",
       "Bash(git branch -d*)",
       "Bash(git merge*)",
-      "Bash(rm -rf*)"
+      "Bash(rm -rf*)",
+      "mcp__claude_ai_Notion__notion-delete-page",
+      "mcp__figma__figma-update"
     ]
   },
   "mcpServers": {
@@ -44,6 +53,11 @@
       "type": "url",
       "url": "https://mcp.notion.com/mcp",
       "name": "notion"
+    },
+    "figma": {
+      "type": "url",
+      "url": "https://mcp.figma.com/mcp",
+      "name": "figma"
     }
   }
 }

@@ -1,0 +1,239 @@
+---
+name: generate-data-ui-inventory
+description: Generate a Data UI Inventory from a PRD and its Figma designs, cataloging all UI components, payloads, and implementation tasks
+disable-model-invocation: true
+---
+
+# /generate-data-ui-inventory
+
+Generate a Data UI Inventory document in Notion. This artifact catalogs every
+UI component, its data payloads, library dependencies, and implementation tasks
+for a feature's frontend. It is produced after the Scoping Doc and is consumed
+by the Jot Down and task breakdown skills.
+
+## Input
+
+$ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
+
+## Procedure
+
+1. **Load workspace.yaml** from the monorepo root. Read Notion config and
+   the list of allowed repositories.
+
+2. **Fetch the PRD** from Notion using the MCP. Read it completely. Also look
+   for a linked Scoping Document and fetch it if one exists.
+
+3. **Validate that the PRD and Scoping Doc (if present) are complete.** Scan
+   both documents for any sections that require human intervention. Look for
+   ALL of the following markers:
+   - `⚠️ NEEDS HUMAN INPUT` or `NEEDS HUMAN INPUT`
+   - Open Questions marked as unresolved (`OQ-x` items without an answer)
+   - Sections containing `TBD`, `TODO`, `[placeholder]`, or `[to be defined]`
+   - Empty or stub sections (e.g. a heading with no content underneath)
+   - PRD Section 6 (Prototype / Design Reference) missing a Figma link
+
+   If ANY unresolved items are found:
+   - List **every single one** to the user, grouped by document and section,
+     including the exact marker text and its location.
+   - Tell the user: "The source documents have unresolved items that must be
+     completed before a Data UI Inventory can be generated. Please resolve
+     them in Notion and re-run this skill."
+   - **STOP. Do NOT proceed.** Do not generate a partial inventory.
+     Do not skip or assume answers for unresolved items.
+
+4. **Extract the Figma design link** from the PRD (Section 6: Prototype /
+   Design Reference). If no Figma link exists, STOP and ask the user to add
+   one to the PRD — the Data UI Inventory cannot be generated without designs.
+
+5. **Use the Figma MCP to inspect the design file.** From the Figma link,
+   pull:
+   - Page/frame structure and names
+   - Component instances and their variant properties
+   - Layout hierarchy (parent-child relationships between frames)
+   - Key screen states (default, loading, error, empty, populated)
+
+6. **Identify affected frontend repositories** from workspace.yaml (or the
+   Scoping Doc if available). For each one, read its `CLAUDE.md` to understand:
+   - UI framework (React, Vue, etc.) and version
+   - Component library / design system in use (MUI, YDS, custom, etc.)
+   - State management approach
+   - Routing patterns
+   - Project structure conventions
+
+7. **If a Data UI Inventory template is configured** in workspace.yaml
+   (`templates.data_ui_inventory`), fetch it from Notion and use its structure
+   as the authoritative layout. Otherwise, use the default structure below.
+
+8. **Generate the Data UI Inventory** with the following structure:
+
+   ---
+
+   ### Title: Data UI Inventory — <Feature Name>
+
+   ### References
+   Callout block with links to: PRD | Scoping Doc | Figma Design File
+
+   ### Author / Date / Status: Draft
+
+   ---
+
+   ### 1. Overview
+
+   Brief description of the feature's UI scope (2-3 sentences). What screens
+   or pages are being built or modified? What is the user-facing outcome?
+
+   ---
+
+   ### 2. Observations
+
+   #### 2.1 UI Libraries
+   Which component libraries will be used and why. List each library with its
+   purpose (e.g. "MUI — layout primitives", "YDS — branded components").
+   Flag any new libraries that need to be added to the project.
+
+   #### 2.2 Project Setup
+   Considerations before implementation can begin:
+   - Where will the code live? (existing repo, new repo, micro-frontend)
+   - Framework compatibility issues (e.g. React version constraints)
+   - Base folder/file structure needed
+   - Integration points with the main application (routing, navigation,
+     feature flags)
+   - State management needs (providers, stores, context)
+
+   #### 2.3 Layout Structure
+   Describe the overall layout composition: which panels, areas, or zones
+   make up the screen. Reference the Figma frame hierarchy. Identify the
+   top-level layout components and how they nest.
+
+   ---
+
+   ### 3. Screenshots
+
+   Include key screenshots from the Figma design file, organized by screen
+   or state. Use collapsible/toggle sections to keep the document navigable.
+   Cover at minimum:
+   - Default / initial state
+   - Primary flow (main interaction sequence)
+   - Loading states
+   - Error states
+   - Empty states
+   - Edge cases (long content, responsive breakpoints if applicable)
+
+   ---
+
+   ### 4. Component Inventory
+
+   Create an **inline Notion database** with the following columns:
+
+   | Column | Type | Description |
+   |--------|------|-------------|
+   | Name | Title | Component name in PascalCase |
+   | Parent | Select | The parent component this belongs to |
+   | UI Library Components | Multi-select | Library components used (e.g. "Button [YDS]", "Box [MUI]") |
+   | Status | Status | Not started / In progress / Done |
+   | Assignee | Person | Developer responsible |
+
+   Populate the database with every component identified from the Figma
+   design. Components should be organized hierarchically:
+   - Top-level layout components first (e.g. MainLayout, PageHeader)
+   - Then child components grouped by their parent
+   - Leaf components (buttons, inputs, labels) as children of their container
+
+   For each component in the database, name it matching the Figma layer
+   name where possible, converted to PascalCase.
+
+   ---
+
+   ### 5. Payloads
+
+   Define the TypeScript data structures that the UI will consume. For each
+   major data flow:
+   - Interface/type name
+   - All fields with types and descriptions
+   - Which API endpoint or data source provides this data
+   - Note whether this is an existing API response, a new endpoint needed,
+     or a BFF aggregation
+
+   Use TypeScript code blocks with comments. Example format:
+   ```typescript
+   interface FeatureData {
+     id: string;
+     name: string;
+     status: 'active' | 'inactive';
+     items: ItemData[];
+     metadata?: Record<string, unknown>;
+   }
+   ```
+
+   If the exact API contract is not yet defined, propose an ideal frontend
+   data structure and mark it as `⚠️ NEEDS HUMAN INPUT: API contract TBD`.
+
+   ---
+
+   ### 6. Open Questions
+
+   Group by category:
+
+   #### Design
+   Questions about UI behavior, interactions, or visual specs not covered
+   in the Figma file.
+
+   #### Implementation
+   Questions about technical approach, library choices, or integration
+   points that need clarification.
+
+   Each question should tag the relevant owner (Design, Engineering,
+   Product) and note whether it is blocking.
+
+   ---
+
+   ### 7. Tasks
+
+   Implementation checklist organized by phase. Each task should be a
+   checkbox item prefixed with its category:
+   - `UI` — Create/modify a component (pure presentation)
+   - `Integration` — Wire a component to data/state/APIs
+   - `Setup` — Project scaffolding, configuration, providers
+
+   Example:
+   ```
+   ## Phase 1 — Foundation
+   - [ ] Setup - Initialize project structure and providers
+   - [ ] UI - Create MainLayout component
+   - [ ] UI - Create PageHeader component
+
+   ## Phase 2 — Core Components
+   - [ ] UI - Create DataTable component
+   - [ ] Integration - Connect DataTable to API endpoint
+   ```
+
+   ---
+
+9. **Create a new Notion page** under the workspace home directory.
+   Title format: `Data UI Inventory: <Feature Name>`.
+
+10. **Create the inline Components database** on the page using the Notion
+    MCP `create-database` tool with the schema defined in section 4.
+
+11. **Return the Notion page URL** to the user.
+
+## Important
+
+- Ground every component in the Figma design. Do not invent components that
+  are not in the design. If the design is ambiguous, flag it as an Open
+  Question rather than guessing.
+- The validation in step 3 ensures source documents are complete before
+  generation begins. If validation was somehow bypassed, STOP and re-run
+  validation.
+- Component names must match the Figma layer names (converted to PascalCase)
+  so that designers and engineers share the same vocabulary.
+- Payload interfaces must use concrete types, not `any`. If a type cannot be
+  determined, use `unknown` and add an Open Question.
+- The Component Inventory database is the source of truth for tracking
+  implementation progress. Every UI component that needs to be built must
+  have a row in this database.
+- Tasks in Section 7 are a lightweight planning aid. The authoritative task
+  breakdown happens downstream via `/generate-task-breakdown`.
+- This document must be detailed enough that an engineer can look at a
+  component row, find its parent in the layout, see which library components
+  to use, and know what data payload it receives — without opening Figma.
