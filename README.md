@@ -29,6 +29,10 @@ unreviewed work.
 ## The Pipeline
 
 ```
+/init-workspace ──────────────────────► Configured workspace.yaml
+    │                                    MCP servers verified
+    │                                    (run once per project)
+    ▼
 Feature Idea
     │
     ▼
@@ -71,11 +75,22 @@ Human Review ──────────────────────�
 
 ## Skills Reference
 
+### `/init-workspace`
+
+Interactive setup wizard that configures `workspace.yaml` and verifies MCP
+server connectivity. **Run this first** when setting up a new project directory.
+Idempotent — only asks for missing values, always reports status.
+
+**Input:** None (interactive wizard)
+**Output:** Updated `workspace.yaml`, MCP connectivity report, next steps
+
+---
+
 ### `/init-claude-context <repo-name>`
 
 Scans a repository and generates a `CLAUDE.md` file with codebase context,
-architecture decisions, coding conventions, and testing patterns. **Run this
-first** on every repo before using any other skill.
+architecture decisions, coding conventions, and testing patterns. Run this
+on every repo before using pipeline skills.
 
 **Input:** Repository name from `workspace.yaml`
 **Output:** `CLAUDE.md` at the repo root
@@ -195,32 +210,20 @@ cd ~/code/yalo/commerce
 git clone git@github.com:yalo-ai/api-gateway.git
 git clone git@github.com:yalo-ai/commerce-service.git
 
-# 4. Edit workspace.yaml with your team's settings
-```
-
-Edit `workspace.yaml`:
-
-```yaml
-linear:
-  team: "Commerce"
-
-notion:
-  home_directory: "https://www.notion.so/yalo/YOUR-PAGE-ID"
-
-repositories:
-  - name: "api-gateway"
-    path: "./api-gateway"         # relative path to sibling clone
-
-  - name: "commerce-service"
-    path: "./commerce-service"
-```
-
-Then start Claude Code and initialize your repos:
-
-```bash
+# 4. Start Claude Code and run the setup wizard
 cd ~/code/yalo/commerce
 claude
 ```
+
+```
+/init-workspace
+```
+
+The wizard will configure your `workspace.yaml` (Linear team, Notion home
+page, repositories) and verify MCP server connectivity. It will guide you
+through sign-in for any MCP servers that need authentication.
+
+After setup, initialize your repos and start building:
 
 ```
 /init-claude-context api-gateway
@@ -319,6 +322,7 @@ yalo-ai-development-kit/
 │   ├── CLAUDE.md                     # Instructions for Claude Code
 │   ├── settings.json                 # MCP servers + permissions
 │   ├── skills/
+│   │   ├── init-workspace/          # Setup wizard for workspace + MCPs
 │   │   ├── init-claude-context/      # Generate CLAUDE.md for a repo
 │   │   ├── generate-prd/            # PRD generation
 │   │   ├── generate-scoping-doc/    # Scoping Doc generation

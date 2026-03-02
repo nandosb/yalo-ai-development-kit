@@ -49,62 +49,37 @@ git clone git@github.com:yalo-ai/commerce-service.git
 
 ## Step 4 — Create `workspace.yaml`
 
-Create a `workspace.yaml` at the project root. Use the template from the kit
-repo as a starting point:
+Copy the template configuration to your project root:
 
 ```bash
 cp yalo-ai-development-kit/workspace.yaml ~/code/yalo/commerce/workspace.yaml
 ```
 
-Then edit it with your team's values:
+## Step 5 — Run the Setup Wizard
 
-```yaml
-linear:
-  team: "Commerce"              # Your Linear team name
-
-notion:
-  home_directory: "https://www.notion.so/yalo/YOUR-PAGE-ID"
-
-repositories:
-  - name: "api-gateway"
-    path: "./api-gateway"       # Relative path to the sibling clone
-
-  - name: "commerce-service"
-    path: "./commerce-service"
-```
-
-**Important:** Repository paths must be relative (e.g. `./api-gateway`), not
-absolute. They are resolved from the project directory.
-
-## Step 5 — Start Claude Code
+Start Claude Code from your project root and run the setup wizard:
 
 ```bash
 cd ~/code/yalo/commerce
 claude
 ```
 
-Always start Claude Code from the project root — the directory containing
-`workspace.yaml` and `.claude/`.
+```
+/init-workspace
+```
 
-## Step 6 — Authenticate MCP Servers
+The wizard will:
+1. **Configure `workspace.yaml`** — ask for your Linear team name, Notion home
+   page URL, and repository list (only asks for values that are missing)
+2. **Verify MCP servers** — test connectivity to Linear, Notion, and Figma. If
+   a server is not yet authenticated, your browser will open for sign-in
+3. **Show a summary** — report what is configured, what MCP servers are
+   connected, and what to do next
 
-On first use, each remote MCP server will prompt you to authenticate:
+You can run `/init-workspace` again at any time to check your workspace status.
+It is idempotent — it only asks about missing values and always reports status.
 
-| Server | Type | Purpose |
-|--------|------|---------|
-| Notion | Remote (OAuth) | Read/write PRDs, Scoping Docs, Jot Downs |
-| Linear | Remote (OAuth) | Read/write issues and projects |
-| Figma  | Remote (OAuth) | Read design files (for Data UI Inventory) |
-| Playwright | Local (npx) | Browser automation for testing and inspection |
-
-Run `/mcp` inside Claude Code to check connection status. Follow the
-authentication links for any disconnected remote servers.
-
-Remote server credentials are stored locally — you only need to authenticate
-once. Playwright runs locally via `npx` and requires no authentication. On
-first use it will automatically download browser binaries (~150 MB).
-
-## Step 7 — Initialize Your Repositories
+## Step 6 — Initialize Your Repositories
 
 For each repo in your `workspace.yaml`, run:
 
@@ -116,7 +91,7 @@ For each repo in your `workspace.yaml`, run:
 This scans each repo and generates a `CLAUDE.md` file that the AI uses
 to understand the codebase. Without it, skills produce lower-quality output.
 
-## Step 8 — Verify Everything Works
+## Step 7 — Verify Everything Works
 
 Try generating a simple PRD:
 
