@@ -1,128 +1,132 @@
 ---
 name: init-claude-context
-description: Generate a CLAUDE.md context file for a repository defined in workspace.yaml
+description: Generate CLAUDE.md and ARCHITECTURE.md for one, many, or all repositories in workspace.yaml
 disable-model-invocation: true
 ---
 
 # /init-claude-context
 
-Generate a `CLAUDE.md` file for a repository so that all other skills and agents
-have the context they need to work effectively in that codebase.
+Generate `CLAUDE.md` and `ARCHITECTURE.md` for repositories so that all other
+skills and agents have the context they need to work effectively. Supports
+single repos, multiple repos, or all repos at once using parallel sub-agents.
 
 ## Input
 
-$ARGUMENTS — The repository name as defined in `workspace.yaml` (e.g. `api-gateway`).
+$ARGUMENTS — One of:
+- A single repository name (e.g. `api-gateway`)
+- Multiple repository names separated by spaces (e.g. `api-gateway commerce-service`)
+- `--all` to process every repository defined in `workspace.yaml`
+- No arguments — equivalent to `--all`
 
 ## Procedure
 
-1. **Load workspace.yaml** from the monorepo root. Find the repository entry
-   matching $ARGUMENTS. Abort if not found.
+### Phase 1 — Resolve target repositories
 
-2. **Check for existing CLAUDE.md files** in the repository:
+1. **Read `workspace.yaml`** from the project root. Extract the full list of
+   repositories.
+
+2. **Determine which repos to process:**
+   - If `$ARGUMENTS` is `--all` or empty: use all repositories.
+   - Otherwise: match each argument against repository names. Abort with an
+     error if any name is not found in `workspace.yaml`.
+
+3. **Verify each target repo exists on disk.** If a repo directory does not
+   exist, skip it and warn: "Skipping `<name>` — directory `<path>` not found.
+   Clone it first."
+
+### Phase 2 — Check existing files (sequential)
+
+4. **For each target repository**, check for existing CLAUDE.md files:
 
    a. **If `<repo-path>/CLAUDE.md` exists at the root** (legacy location):
       - Read its contents.
-      - Tell the user: "I found a `CLAUDE.md` at the repository root. Claude
+      - Tell the user: "I found a `CLAUDE.md` at the root of `<name>`. Claude
         Code now reads project instructions from `.claude/CLAUDE.md` instead.
         I recommend moving it there."
       - Ask the user to choose:
-        1. **Move and update** — move the existing content into
-           `<repo-path>/.claude/CLAUDE.md`, merge with any new findings from
-           the codebase scan, and delete the root file.
+        1. **Move and update** — pass the existing content to the agent for
+           merging with new scan findings, then delete the root file.
         2. **Move as-is** — move the existing file to
-           `<repo-path>/.claude/CLAUDE.md` without changes, and delete the
-           root file.
+           `<repo-path>/.claude/CLAUDE.md` without scanning, and delete the
+           root file. Skip this repo in Phase 3.
         3. **Keep both** — generate a new `.claude/CLAUDE.md` and leave the
-           root file untouched (the user will reconcile manually).
-      - Proceed according to the user's choice.
+           root file untouched.
+      - Record the user's choice for this repo.
 
    b. **If `<repo-path>/.claude/CLAUDE.md` already exists** (current location):
-      - Read it and ask the user whether to overwrite or merge.
+      - Ask the user whether to **overwrite** or **skip** this repo.
 
-   c. **If neither exists**, proceed to step 3.
+   c. **If neither exists**, mark this repo for scanning.
 
-3. **Navigate to the repository path** and scan the codebase:
-   - Read `README.md`, `Makefile`, `Dockerfile`, `docker-compose.yml`,
-     `package.json`, `go.mod`, `tsconfig.json`, or equivalent config files.
-   - Identify the primary language, framework, and major dependencies.
-   - Scan the directory structure to understand the architecture pattern
-     (e.g. Clean Architecture, hexagonal, MVC, monolith, microservice).
-   - Identify the test framework, test directory structure, and how tests
-     are executed.
-   - Look for linter configs (`.eslintrc`, `.golangci.yml`, `.prettierrc`).
-   - Look for CI config (`.github/workflows/`, `Jenkinsfile`, etc.).
-   - Read existing code to identify naming conventions, error handling patterns,
-     and logging patterns.
+   When processing multiple repos, batch these questions: show the status of
+   all repos first, then ask for a single decision if they all have the same
+   situation (e.g. "3 repos have no CLAUDE.md — proceed with all?"), or ask
+   per-repo if situations differ.
 
-4. **Generate `CLAUDE.md`** with the following sections:
+### Phase 3 — Scan repositories via codebase-scanner agent
 
-```markdown
-# <repo-name>
+5. **For each repo that needs scanning**, spawn a `codebase-scanner` agent using
+   the Agent tool. **Always use the agent, even for a single repository.** This
+   ensures consistent output format and quality regardless of how many repos are
+   being processed.
 
-## Overview
-One-paragraph description of what this service does and its role in the system.
+   - **One repo**: spawn a single `codebase-scanner` agent.
+   - **Multiple repos**: spawn all `codebase-scanner` agents **in a single message**
+     so they execute concurrently.
 
-## Tech Stack
-- Language: ...
-- Framework: ...
-- Database: ...
-- Key dependencies: ...
+   Each agent receives:
+   - **Repository path**: the absolute path to the repo
+   - **Repository name**: for headings
+   - **Target directory**: `<repo-path>/.claude/`
+   - **Existing content** (if the user chose "Move and update" in step 4a):
+     the contents of the legacy CLAUDE.md to merge with
 
-## Architecture
-Description of the architecture pattern. Directory structure overview.
-Key modules and their responsibilities.
+   The agent will:
+   - Scan the codebase
+   - Generate `CLAUDE.md` (max 60 lines, concise and actionable)
+   - Generate `ARCHITECTURE.md` (max 150 lines)
+   - Write both files to the target directory
 
-## Coding Conventions
-- Naming: ...
-- Error handling pattern: ...
-- Logging pattern: ...
-- File organization: ...
+   Example prompt for each agent:
 
-## Testing
-- Test framework: ...
-- How to run tests: ...
-- Test file naming convention: ...
-- Coverage requirements: ...
-- Mocking patterns: ...
+   > You are the codebase-scanner agent. Scan the repository at `<repo-path>`
+   > (named `<name>`) and generate CLAUDE.md and ARCHITECTURE.md in
+   > `<repo-path>/.claude/`. [If merging: "Here is the existing CLAUDE.md
+   > content to merge with: ..."]
 
-## Building & Running
-- Build command: ...
-- Run locally: ...
-- Docker: ...
+### Phase 4 — Cleanup and report
 
-## Linting
-- Linter: ...
-- Run command: ...
-- Config location: ...
+6. **For repos where the user chose "Move and update" or "Move as-is"**,
+   delete the old `<repo-path>/CLAUDE.md` file.
 
-## API Patterns
-- Route definition pattern: ...
-- Request/response conventions: ...
-- Authentication/authorization approach: ...
+7. **Display a summary table:**
 
-## Important Context
-Anything else an AI agent needs to know to write good code in this repo.
-Things that would surprise someone new. Non-obvious decisions.
-```
+   ```
+   Repository          CLAUDE.md              ARCHITECTURE.md        Migration
+   ──────────────────────────────────────────────────────────────────────────────
+   api-gateway         Created                Created                —
+   commerce-service    Updated (merged)       Created                Root → .claude/
+   web-app             Skipped (user choice)  Skipped (user choice)  —
+   ```
 
-5. **Ensure the `.claude/` directory exists** inside the repository. Create it
-   if it does not exist.
-
-6. **Write the file** to `<repo-path>/.claude/CLAUDE.md`.
-
-7. **If the user chose "Move and update" or "Move as-is" in step 2a**, delete
-   the old `<repo-path>/CLAUDE.md` file.
-
-8. **Report** what was generated and any areas where the scan was uncertain
-   (e.g. "Could not determine test coverage threshold — please add manually").
-   If a root-level `CLAUDE.md` was moved, confirm: "Moved `CLAUDE.md` from
-   repository root to `.claude/CLAUDE.md`."
+8. **Report any issues** — repos that were skipped, gaps flagged by agents,
+   or areas needing manual review.
 
 ## Important
 
-- Do NOT invent information. If you can't determine something from the codebase,
-  mark it as `TODO: <describe what's needed>` in the output.
-- The target location is always `<repo-path>/.claude/CLAUDE.md`. Claude Code
-  reads project instructions from the `.claude/` directory.
-- If a legacy `CLAUDE.md` exists at the repository root, always inform the user
-  and recommend migration to `.claude/CLAUDE.md`.
+- **Always use the agent**: Every repo scan MUST go through the `codebase-scanner`
+  agent — even when processing a single repository. Never scan or generate files
+  inline. This guarantees consistent output regardless of whether the user runs
+  `/init-claude-context api-gateway` or `/init-claude-context --all`.
+- **Parallelism**: When scanning multiple repos, spawn all `codebase-scanner`
+  agents in a single message so they run concurrently.
+- **Agent delegation**: All codebase scanning and file generation is done by the
+  `codebase-scanner` agent. This skill handles orchestration, user interaction, and
+  migration logic only.
+- **Target location**: Always `<repo-path>/.claude/CLAUDE.md` and
+  `<repo-path>/.claude/ARCHITECTURE.md`. Create the `.claude/` directory if it
+  does not exist.
+- **No invented information**: Agents must use only facts observed in the
+  codebase. Anything unclear should be omitted, not guessed.
+- **Legacy migration**: If a root-level `CLAUDE.md` exists, always inform the
+  user and recommend migration to `.claude/CLAUDE.md`.

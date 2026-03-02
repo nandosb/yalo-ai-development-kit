@@ -148,17 +148,18 @@ No arguments required. This skill is a guided wizard.
 13. **Display the repository status table.** For each configured repository,
     check:
     - Does the directory exist on disk?
-    - Does a `.claude/CLAUDE.md` file exist in the repository?
+    - Does `.claude/CLAUDE.md` exist in the repository?
+    - Does `.claude/ARCHITECTURE.md` exist in the repository?
     - Does a legacy `CLAUDE.md` file exist at the repository root?
 
     ```
     Repositories
-    ─────────────────────────────────────────────────────────────────
-    Repository          Path             Exists   CLAUDE.md
-    ─────────────────────────────────────────────────────────────────
-    api-gateway         ./api-gateway    Yes      No
-    commerce-service    ./commerce-svc   Yes      .claude/CLAUDE.md
-    web-app             ./web-app        Yes      CLAUDE.md (root)
+    ──────────────────────────────────────────────────────────────────────────────
+    Repository          Path             Exists   CLAUDE.md              ARCH.md
+    ──────────────────────────────────────────────────────────────────────────────
+    api-gateway         ./api-gateway    Yes      No                     No
+    commerce-service    ./commerce-svc   Yes      .claude/CLAUDE.md      Yes
+    web-app             ./web-app        Yes      CLAUDE.md (root!)      No
     ```
 
     If a repository has `CLAUDE.md` at the root but NOT in `.claude/`,
@@ -173,7 +174,8 @@ No arguments required. This skill is a guided wizard.
       repositories into your project directory:
       `git clone git@github.com:yalo-ai/<repo>.git`"
     - If any repository is missing `.claude/CLAUDE.md`: "Run
-      `/init-claude-context <repo>` to generate codebase context."
+      `/init-claude-context <repo>` to generate codebase context, or
+      `/init-claude-context --all` to generate for all repos in parallel."
     - If any repository has a legacy root-level `CLAUDE.md`: "Run
       `/init-claude-context <repo>` to migrate it to `.claude/CLAUDE.md`."
     - If everything is green: "You are all set! Try
