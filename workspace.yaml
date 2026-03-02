@@ -25,6 +25,13 @@ linear:
 notion:
   # Parent page where PRDs, Scoping Docs, and Jot Downs will be created.
   # Use the Notion page ID (UUID) or full URL.
+  # Here some defaults for the user to choose from, but you can replace with your own page.
+  # - https://www.notion.so/yalo/Commerce-Team-37b968cd8f2c4c04b76643b5bc8f92cc
+  # - https://www.notion.so/yalo/Engagement-Team-1d548d0e41b24ad18278c60214a9b2d8
+  # - https://www.notion.so/yalo/Flow-Builder-Team-27e507c7829a4ba2bb5add83f27b9c8e
+  # - https://www.notion.so/yalo/Decisioning-Services-team-06b4d78c81b344e3b13af8e733771147
+  # - https://www.notion.so/yalo/Engagement-Team-1d548d0e41b24ad18278c60214a9b2d8
+
   home_directory: "https://www.notion.so/yalo/YOUR-PAGE-ID"
   
   # Templates (Notion page IDs) — skills use these as structural references
