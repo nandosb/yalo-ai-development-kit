@@ -148,16 +148,22 @@ No arguments required. This skill is a guided wizard.
 13. **Display the repository status table.** For each configured repository,
     check:
     - Does the directory exist on disk?
-    - Does a `CLAUDE.md` file exist in the repository root?
+    - Does a `.claude/CLAUDE.md` file exist in the repository?
+    - Does a legacy `CLAUDE.md` file exist at the repository root?
 
     ```
     Repositories
-    ─────────────────────────────────────────────────────────
+    ─────────────────────────────────────────────────────────────────
     Repository          Path             Exists   CLAUDE.md
-    ─────────────────────────────────────────────────────────
+    ─────────────────────────────────────────────────────────────────
     api-gateway         ./api-gateway    Yes      No
-    commerce-service    ./commerce-svc   Yes      Yes
+    commerce-service    ./commerce-svc   Yes      .claude/CLAUDE.md
+    web-app             ./web-app        Yes      CLAUDE.md (root)
     ```
+
+    If a repository has `CLAUDE.md` at the root but NOT in `.claude/`,
+    show a warning: "Legacy location — run `/init-claude-context <repo>`
+    to move it to `.claude/CLAUDE.md`."
 
 14. **Display actionable next steps** based on what is still pending:
 
@@ -166,8 +172,10 @@ No arguments required. This skill is a guided wizard.
     - If any repository directory is missing: "Clone the missing
       repositories into your project directory:
       `git clone git@github.com:yalo-ai/<repo>.git`"
-    - If any repository is missing `CLAUDE.md`: "Run
+    - If any repository is missing `.claude/CLAUDE.md`: "Run
       `/init-claude-context <repo>` to generate codebase context."
+    - If any repository has a legacy root-level `CLAUDE.md`: "Run
+      `/init-claude-context <repo>` to migrate it to `.claude/CLAUDE.md`."
     - If everything is green: "You are all set! Try
       `/generate-prd <your feature idea>` to create your first PRD."
 

@@ -18,7 +18,30 @@ $ARGUMENTS — The repository name as defined in `workspace.yaml` (e.g. `api-gat
 1. **Load workspace.yaml** from the monorepo root. Find the repository entry
    matching $ARGUMENTS. Abort if not found.
 
-2. **Navigate to the repository path** and scan the codebase:
+2. **Check for existing CLAUDE.md files** in the repository:
+
+   a. **If `<repo-path>/CLAUDE.md` exists at the root** (legacy location):
+      - Read its contents.
+      - Tell the user: "I found a `CLAUDE.md` at the repository root. Claude
+        Code now reads project instructions from `.claude/CLAUDE.md` instead.
+        I recommend moving it there."
+      - Ask the user to choose:
+        1. **Move and update** — move the existing content into
+           `<repo-path>/.claude/CLAUDE.md`, merge with any new findings from
+           the codebase scan, and delete the root file.
+        2. **Move as-is** — move the existing file to
+           `<repo-path>/.claude/CLAUDE.md` without changes, and delete the
+           root file.
+        3. **Keep both** — generate a new `.claude/CLAUDE.md` and leave the
+           root file untouched (the user will reconcile manually).
+      - Proceed according to the user's choice.
+
+   b. **If `<repo-path>/.claude/CLAUDE.md` already exists** (current location):
+      - Read it and ask the user whether to overwrite or merge.
+
+   c. **If neither exists**, proceed to step 3.
+
+3. **Navigate to the repository path** and scan the codebase:
    - Read `README.md`, `Makefile`, `Dockerfile`, `docker-compose.yml`,
      `package.json`, `go.mod`, `tsconfig.json`, or equivalent config files.
    - Identify the primary language, framework, and major dependencies.
@@ -31,7 +54,7 @@ $ARGUMENTS — The repository name as defined in `workspace.yaml` (e.g. `api-gat
    - Read existing code to identify naming conventions, error handling patterns,
      and logging patterns.
 
-3. **Generate `CLAUDE.md`** at the repository root with the following sections:
+4. **Generate `CLAUDE.md`** with the following sections:
 
 ```markdown
 # <repo-name>
@@ -82,14 +105,24 @@ Anything else an AI agent needs to know to write good code in this repo.
 Things that would surprise someone new. Non-obvious decisions.
 ```
 
-4. **Write the file** to `<repo-path>/CLAUDE.md`.
+5. **Ensure the `.claude/` directory exists** inside the repository. Create it
+   if it does not exist.
 
-5. **Report** what was generated and any areas where the scan was uncertain
+6. **Write the file** to `<repo-path>/.claude/CLAUDE.md`.
+
+7. **If the user chose "Move and update" or "Move as-is" in step 2a**, delete
+   the old `<repo-path>/CLAUDE.md` file.
+
+8. **Report** what was generated and any areas where the scan was uncertain
    (e.g. "Could not determine test coverage threshold — please add manually").
+   If a root-level `CLAUDE.md` was moved, confirm: "Moved `CLAUDE.md` from
+   repository root to `.claude/CLAUDE.md`."
 
 ## Important
 
 - Do NOT invent information. If you can't determine something from the codebase,
   mark it as `TODO: <describe what's needed>` in the output.
-- If a `CLAUDE.md` already exists, read it first and ask the user whether to
-  overwrite or merge.
+- The target location is always `<repo-path>/.claude/CLAUDE.md`. Claude Code
+  reads project instructions from the `.claude/` directory.
+- If a legacy `CLAUDE.md` exists at the repository root, always inform the user
+  and recommend migration to `.claude/CLAUDE.md`.

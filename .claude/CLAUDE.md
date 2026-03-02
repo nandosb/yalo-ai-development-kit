@@ -35,9 +35,10 @@ directory.
 2. **Never operate outside the defined repositories.** The `repositories` list
    in workspace.yaml is the hard boundary.
 3. **Never modify restricted paths.** See `safety.restricted_paths`.
-4. **Always read the target repo's `CLAUDE.md`** before writing any code.
-   That file contains architecture decisions, conventions, and test patterns
-   specific to that codebase.
+4. **Always read the target repo's `.claude/CLAUDE.md`** before writing any
+   code. That file contains architecture decisions, conventions, and test
+   patterns specific to that codebase. (Legacy repos may still have
+   `CLAUDE.md` at the root — check there as a fallback.)
 5. **Sub-agents are spawned via Task**, not as separate CLI invocations.
    The parent skill is responsible for orchestration.
 
