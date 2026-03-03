@@ -72,7 +72,38 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 6. **For each relevant repository**, read its `CLAUDE.md` to understand
    architecture, patterns, and constraints.
 
-7. **Surface architectural decisions.** Before generating, identify any
+7. **Define milestones with the user.** Milestones are the delivery units of
+   the scoping doc. Each milestone must represent a **fully functional product
+   increment** — something a user can interact with end-to-end, not a
+   technical layer (e.g. "Create new user" is a good milestone; "Set up
+   database schema" is not).
+
+   **If the PRD already contains milestones** (look for Section 11's Proposed
+   Phasing table or a similar phasing section):
+   - Extract them and present them to the user via `AskUserQuestion`.
+   - Ask: "The PRD proposes these milestones. Do you want to keep them,
+     modify them, or define new ones?"
+   - Options:
+     - **Keep as-is** — use the PRD milestones directly.
+     - **Modify** — the user provides adjustments (merge, split, reorder).
+       Follow up with another question to capture the changes.
+     - **Define new** — ignore the PRD milestones and let the user define
+       their own (see below).
+
+   **If the PRD has no milestones**, or the user chose "Define new":
+   - Propose a milestone breakdown based on your understanding of the PRD
+     requirements and the codebase. Each proposed milestone should:
+     - Have a clear name describing the user-facing outcome
+       (e.g. "Budget CSV Export", "Activity Log Timeline")
+     - List which REQ-xx items it covers
+     - Be independently deployable
+   - Present the proposed milestones to the user and ask them to confirm,
+     adjust, or add more.
+
+   The final milestone list is used in Section 3.1 of the scoping doc and
+   drives the downstream Jot Down generation (one Jot Down per milestone).
+
+8. **Surface architectural decisions.** Before generating, identify any
    design choices where multiple valid approaches exist. Common examples:
 
    - Synchronous (HTTP) vs asynchronous (message queue / events) processing
@@ -97,10 +128,10 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    4 questions per `AskUserQuestion` call). Do NOT silently pick an approach
    — always ask.
 
-8. **If a scoping doc template is configured** in workspace.yaml, fetch and
+9. **If a scoping doc template is configured** in workspace.yaml, fetch and
    follow its structure. Otherwise, use the default structure below.
 
-9. **Generate the Scoping Document:**
+10. **Generate the Scoping Document:**
 
    ### Title: Scoping — <Feature Name>
    ### PRD Reference: [link to PRD]
@@ -118,9 +149,21 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    ### 3. Solution
    High-level approach. Which services are affected and how.
 
-   #### 3.1 Steps & Milestones
-   Break the solution into deliverable milestones. Each milestone should be
-   independently deployable or testable.
+   #### 3.1 Milestones
+   Use the milestone list confirmed by the user in step 7. For each milestone:
+
+   Table: # | Milestone | Description | REQ Coverage | Dependencies
+
+   Each milestone must be a **fully functional product increment** — something
+   a user can interact with end-to-end. Examples of good milestones:
+   - "Budget CSV Export" — user can download a full budget snapshot
+   - "Activity Log Timeline" — user can view and filter budget events
+   - "Bulk Import with Validation" — user can upload and process a CSV
+
+   Examples of bad milestones (too technical, not user-facing):
+   - "Set up database schema"
+   - "Create API endpoints"
+   - "Add frontend components"
 
    ### 4. Scope
    #### In Scope (for this iteration)
@@ -132,17 +175,17 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    ### 6. Architectural Decisions
    Table: Decision | Options Considered | Chosen Approach | Rationale
 
-   Include every decision surfaced in step 7. For pending decisions, set
+   Include every decision surfaced in step 8. For pending decisions, set
    Chosen Approach to `⚠️ PENDING DECISION` and Rationale to the context
    that will help the team resolve it later.
 
    ### 7. Affected Services
    Table: Service | Changes Required | Estimated Complexity (S/M/L)
 
-10. **Create a new Notion page** under the workspace home directory.
+11. **Create a new Notion page** under the workspace home directory.
     Title format: `Scoping: <Feature Name>`.
 
-11. **Return the Notion page URL** to the user.
+12. **Return the Notion page URL** to the user.
 
 ## Important
 
@@ -151,7 +194,9 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 - The validation in step 4 ensures the PRD is complete before generation begins.
   If validation was somehow bypassed, STOP and re-run validation. Do not fill
   in assumptions silently.
-- Milestones must be concrete and ordered. "Build the thing" is not a milestone.
+- Milestones must be fully functional product increments that a user can
+  interact with end-to-end. "Build the thing" or "Set up database" are not
+  milestones. "Budget CSV Export" or "Activity Log Timeline" are.
 - When referencing PRD requirements in the scoping doc, use the PRD's REQ-xx
   IDs to maintain traceability. The Affected Services table should note which
   REQ-xx items each service change addresses.
