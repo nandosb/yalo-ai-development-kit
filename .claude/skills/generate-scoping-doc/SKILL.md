@@ -72,10 +72,35 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 6. **For each relevant repository**, read its `CLAUDE.md` to understand
    architecture, patterns, and constraints.
 
-7. **If a scoping doc template is configured** in workspace.yaml, fetch and
+7. **Surface architectural decisions.** Before generating, identify any
+   design choices where multiple valid approaches exist. Common examples:
+
+   - Synchronous (HTTP) vs asynchronous (message queue / events) processing
+   - New model/table within an existing service vs new microservice
+   - Existing database vs new dedicated database
+   - REST vs gRPC vs GraphQL for a new API surface
+   - Streaming vs batch for data processing
+   - Monorepo module vs separate repository
+   - Server-side rendering vs client-side for a new page/flow
+
+   For each decision found, present it to the user using `AskUserQuestion`
+   with concrete options. Explain the trade-offs briefly (1-2 sentences per
+   option). Include relevant context from the codebase (e.g. "the existing
+   service already uses RabbitMQ for X").
+
+   The user can:
+   - **Pick an option** — the scoping doc will use that decision.
+   - **Choose "Pending"** — the decision is recorded in the scoping doc as
+     `⚠️ PENDING DECISION: <description>` so it can be resolved later.
+
+   Batch related decisions into a single question set when possible (up to
+   4 questions per `AskUserQuestion` call). Do NOT silently pick an approach
+   — always ask.
+
+8. **If a scoping doc template is configured** in workspace.yaml, fetch and
    follow its structure. Otherwise, use the default structure below.
 
-8. **Generate the Scoping Document:**
+9. **Generate the Scoping Document:**
 
    ### Title: Scoping — <Feature Name>
    ### PRD Reference: [link to PRD]
@@ -104,13 +129,20 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    ### 5. Risks & Mitigations
    Technical risks, dependencies, unknowns. Each risk must have a mitigation.
 
-   ### 6. Affected Services
+   ### 6. Architectural Decisions
+   Table: Decision | Options Considered | Chosen Approach | Rationale
+
+   Include every decision surfaced in step 7. For pending decisions, set
+   Chosen Approach to `⚠️ PENDING DECISION` and Rationale to the context
+   that will help the team resolve it later.
+
+   ### 7. Affected Services
    Table: Service | Changes Required | Estimated Complexity (S/M/L)
 
-9. **Create a new Notion page** under the workspace home directory.
-   Title format: `Scoping: <Feature Name>`.
+10. **Create a new Notion page** under the workspace home directory.
+    Title format: `Scoping: <Feature Name>`.
 
-10. **Return the Notion page URL** to the user.
+11. **Return the Notion page URL** to the user.
 
 ## Important
 

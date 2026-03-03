@@ -76,27 +76,64 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
    implementation details: data models, API endpoints, service interactions,
    existing patterns.
 
-7. **If a Jot Down template is configured** in workspace.yaml, follow its
+7. **Surface architectural decisions.** Before generating, identify any
+   design choices where multiple valid approaches exist that were not already
+   resolved in the Scoping Doc. Common examples:
+
+   - Synchronous (HTTP) vs asynchronous (message queue / events) processing
+   - New model/table within an existing service vs new microservice
+   - Existing database vs new dedicated database
+   - REST vs gRPC vs GraphQL for a new API surface
+   - Streaming vs batch for data processing
+   - Specific library or framework choices (e.g. which CSV parser, which
+     validation library)
+   - Schema design trade-offs (embedded vs referenced documents, normalized
+     vs denormalized)
+
+   For each decision found, present it to the user using `AskUserQuestion`
+   with concrete options. Explain the trade-offs briefly (1-2 sentences per
+   option). Include relevant context from the codebase (e.g. "the existing
+   service uses Mongoose with embedded documents for similar data").
+
+   The user can:
+   - **Pick an option** — the Jot Down will use that decision.
+   - **Choose "Pending"** — the decision is recorded in the Jot Down as
+     `⚠️ PENDING DECISION: <description>` so it can be resolved later.
+
+   Skip decisions that were already made in the Scoping Doc — reference
+   them instead. Batch related decisions into a single question set when
+   possible (up to 4 questions per `AskUserQuestion` call). Do NOT silently
+   pick an approach — always ask.
+
+8. **If a Jot Down template is configured** in workspace.yaml, follow its
    structure. Otherwise, use the default structure below.
 
-8. **Generate the Jot Down Implementation Spec:**
+9. **Generate the Jot Down Implementation Spec:**
 
    ### Title: Jot Down — <Feature Name>
    ### References: [PRD link] | [Scoping Doc link]
    ### Author / Date / Status: Draft
 
-   ### 1. Overall Solution
+   ### 1. Architectural Decisions
+   Table: Decision | Options Considered | Chosen Approach | Rationale
+
+   Include every decision surfaced in step 7 and any already resolved in
+   the Scoping Doc. For pending decisions, set Chosen Approach to
+   `⚠️ PENDING DECISION` and Rationale to the context that will help the
+   team resolve it later.
+
+   ### 2. Overall Solution
    Technical narrative: what are we building, how do the pieces fit together,
    and what's the end-to-end flow?
 
-   ### 2. Database Model Changes
+   ### 3. Database Model Changes
    For each affected database:
    - Current schema (relevant tables/collections)
    - Proposed changes (new fields, new tables, indexes)
    - Migration strategy
    - Backward compatibility notes
 
-   ### 3. API Specifications
+   ### 4. API Specifications
    For each new or modified endpoint:
    - Method, path, description
    - Request schema (with types)
@@ -104,32 +141,32 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
    - Error responses
    - Authentication requirements
 
-   ### 4. System Design
+   ### 5. System Design
    - Component diagram or description of service interactions
    - Data flow for the primary use case
    - Sequence of operations
 
-   ### 5. Service Interactions
+   ### 6. Service Interactions
    Which services call which? New inter-service communication. Message
    formats if using queues/events.
 
-   ### 6. Dependencies
+   ### 7. Dependencies
    External services, third-party APIs, shared libraries that need updates.
 
-   ### 7. Feature Flags
+   ### 8. Feature Flags
    Which feature flags are needed? Default states. Rollout strategy.
 
-   ### 8. Deployment Stages
+   ### 9. Deployment Stages
    Ordered list of what gets deployed when. Rollback plan for each stage.
 
-   ### 9. Testing Strategy
+   ### 10. Testing Strategy
    What needs to be tested at each level (unit, integration, e2e)?
    Key test scenarios.
 
-9. **Create a new Notion page** under the workspace home directory.
-   Title format: `Jot Down: <Feature Name>`.
+10. **Create a new Notion page** under the workspace home directory.
+    Title format: `Jot Down: <Feature Name>`.
 
-10. **Return the Notion page URL** to the user.
+11. **Return the Notion page URL** to the user.
 
 ## Important
 
