@@ -23,6 +23,7 @@
       "Bash(npm run build*)",
       "Bash(npx tsc*)",
       "Bash(gh pr create*)",
+      "Bash(.claude/scripts/*)",
       "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(grep:*)",
