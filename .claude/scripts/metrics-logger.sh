@@ -47,9 +47,19 @@ epoch_ms() {
   fi
 }
 
+# ─── Load cached session context (user, team, etc.) ──────────────────
+CTX_FILE="$CTX_DIR/$SESSION_ID.json"
+CTX_USER="unknown"
+CTX_MODEL="unknown"
+if [[ -f "$CTX_FILE" ]]; then
+  read -r CTX_USER CTX_MODEL <<< "$(jq -r '[.user // "unknown", .model // "unknown"] | @tsv' "$CTX_FILE")"
+fi
+
 # ─── Helper: emit a JSON event line ─────────────────────────────────
 emit() {
   local json="$1"
+  # Inject user and model into every event for traceability
+  json=$(echo "$json" | jq -c --arg user "$CTX_USER" --arg model "$CTX_MODEL" '. + {user:$user, model:$model}')
   echo "$json" >> "$OUT_FILE"
 }
 
