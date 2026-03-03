@@ -177,6 +177,16 @@ frequency, MCP call counts, failure rates, and context pressure.
 **Output:** Formatted summary tables in the terminal
 **Prerequisite:** `jq` must be installed (`brew install jq`)
 
+---
+
+### `/workspace-sync`
+
+Scan the parent directory and git-update all sibling repositories. Discovers
+every first-level git repo automatically — no workspace.yaml needed.
+
+**Input:** Optional flags: `--fetch-only`, `--status`
+**Output:** Per-repo status table showing branch, pull result, and dirty-file warnings
+
 ## Setup — Project Directory Model
 
 Each engineer creates a **project directory** that contains the toolkit
@@ -335,7 +345,8 @@ yalo-ai-development-kit/
 │   ├── CLAUDE.md                     # Instructions for Claude Code
 │   ├── settings.json                 # MCP servers + permissions + hooks
 │   ├── scripts/
-│   │   └── metrics-logger.sh        # Telemetry hook handler
+│   │   ├── metrics-logger.sh        # Telemetry hook handler
+│   │   └── workspace-sync.sh       # Git-update all workspace repos
 │   ├── templates/
 │   │   └── metrics-config.yaml      # Metrics config template (for future HTTP transport)
 │   ├── skills/
@@ -347,7 +358,8 @@ yalo-ai-development-kit/
 │   │   ├── generate-jotdown/        # Jot Down implementation spec
 │   │   ├── generate-task-breakdown/ # Linear issue creation
 │   │   ├── implement-task/          # Autonomous coding loop
-│   │   └── metrics/                 # Usage metrics reporting
+│   │   ├── metrics/                 # Usage metrics reporting
+│   │   └── workspace-sync/         # Git-update all sibling repos
 │   └── agents/
 │       ├── coding-agent.md          # Writes code + tests
 │       ├── test-agent.md            # Validates implementation

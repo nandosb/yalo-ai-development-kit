@@ -1,0 +1,51 @@
+---
+name: workspace-sync
+description: Scan the parent directory and git-update all sibling repositories
+disable-model-invocation: true
+---
+
+# /workspace-sync
+
+Discover all git repositories in the parent directory of the project root and
+update them. Runs the `workspace-sync.sh` script under the hood.
+
+## Input
+
+$ARGUMENTS — Optional mode flag:
+
+- No arguments — pull latest changes on every repo (default)
+- `--fetch-only` — fetch from remotes without merging
+- `--status` — show branch and dirty-file status only (no network)
+
+## Procedure
+
+### 1. Run the sync script
+
+Execute the workspace-sync script with any flags passed through:
+
+```bash
+.claude/scripts/workspace-sync.sh $ARGUMENTS
+```
+
+### 2. Display the output
+
+Show the full output from the script to the user exactly as printed.
+The script produces a formatted table with color codes for the terminal.
+
+### 3. Suggest next steps
+
+After the output, if any repos show:
+
+- **DIRTY** — suggest: "Some repos have uncommitted changes. Commit or stash
+  them before pulling."
+- **FAIL** — suggest: "Some repos failed to update. Check for merge conflicts
+  or network issues."
+- All **OK** — say: "All repositories are up to date."
+
+## Important
+
+- This skill is **read-only** when using `--status`.
+- In default (pull) mode it runs `git pull --rebase` on clean repos.
+- It skips dirty repos automatically to avoid conflicts.
+- It does NOT require workspace.yaml — it scans the filesystem directly.
+- The script must be executable (`chmod +x .claude/scripts/workspace-sync.sh`).
