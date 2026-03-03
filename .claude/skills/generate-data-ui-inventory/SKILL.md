@@ -81,6 +81,12 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    - Layout hierarchy (parent-child relationships between frames)
    - Key screen states (default, loading, error, empty, populated)
 
+   **Capture screenshots:** For every node ID listed in the PRD's Section 6
+   (Prototype / Design Reference), use the Figma MCP to export or render
+   the node as an image. Store the image URLs — they will be embedded in
+   Section 3 of the document. If the PRD does not list specific node IDs,
+   identify the top-level frames in the Figma file and capture those.
+
 7. **Identify affected frontend repositories** from workspace.yaml (or the
    Scoping Doc if available). For each one, read its `CLAUDE.md` to understand:
    - UI framework (React, Vue, etc.) and version
@@ -138,8 +144,13 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 
    ### 3. Screenshots
 
-   Include key screenshots from the Figma design file, organized by screen
-   or state. Use collapsible/toggle sections to keep the document navigable.
+   Embed actual Figma screenshots (captured in step 6) for each screen or
+   state. Each screenshot subsection must include:
+   - The rendered image from Figma (not just a node ID reference)
+   - A heading with the screen/state name
+   - The Figma node ID in parentheses for traceability
+
+   Use collapsible/toggle sections to keep the document navigable.
    Cover at minimum:
    - Default / initial state
    - Primary flow (main interaction sequence)
@@ -147,6 +158,10 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    - Error states
    - Empty states
    - Edge cases (long content, responsive breakpoints if applicable)
+
+   **Do NOT** emit text-only references like "Figma Node: `5557:42457`"
+   without the actual image. Every node reference must be accompanied by
+   its rendered screenshot.
 
    ---
 
