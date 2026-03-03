@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
-# workspace-sync.sh — Scan parent directory and git-update all repositories
+# workspace-sync.sh — Scan workspace and git-update all repositories
 #
-# Iterates over all first-level subdirectories in the parent folder,
-# identifies git repos, and pulls the latest changes for each one.
+# Iterates over all first-level subdirectories in the current project
+# directory (where workspace.yaml lives), identifies git repos, and
+# pulls the latest changes for each one.
+#
+# When a branch tracks a remote ref that has been deleted (e.g. merged
+# and cleaned up), the script auto-recovers by switching to the repo's
+# default branch. Use --no-recover to disable this.
 #
 # Usage:
-#   .claude/scripts/workspace-sync.sh              # pull all repos
-#   .claude/scripts/workspace-sync.sh --fetch-only  # fetch without merging
-#   .claude/scripts/workspace-sync.sh --status       # show status only
+#   .claude/scripts/workspace-sync.sh                # pull all repos
+#   .claude/scripts/workspace-sync.sh --fetch-only    # fetch without merging
+#   .claude/scripts/workspace-sync.sh --status         # show status only
+#   .claude/scripts/workspace-sync.sh --no-recover     # don't auto-switch stale branches
 
 set -euo pipefail
 
@@ -25,31 +31,69 @@ else
 fi
 
 # ─── Resolve scan directory ──────────────────────────────────────────
-# Script lives in .claude/scripts/, project root is two levels up,
-# and we scan the parent of that (where sibling repos live).
+# Script lives in .claude/scripts/, project root is two levels up.
+# We scan the project root itself (where workspace repos are cloned).
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-SCAN_DIR="$(dirname "$PROJECT_ROOT")"
+SCAN_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 # ─── Parse flags ──────────────────────────────────────────────────────
 MODE="pull"  # pull | fetch | status
+RECOVER=true
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --fetch-only) MODE="fetch"; shift ;;
-    --status)     MODE="status"; shift ;;
+    --fetch-only)  MODE="fetch"; shift ;;
+    --status)      MODE="status"; shift ;;
+    --no-recover)  RECOVER=false; shift ;;
     -h|--help)
-      echo "Usage: workspace-sync.sh [--fetch-only | --status]"
+      echo "Usage: workspace-sync.sh [--fetch-only | --status] [--no-recover]"
       echo ""
-      echo "  (default)      Pull latest changes on each repo's current branch"
-      echo "  --fetch-only   Fetch from remotes without merging"
-      echo "  --status       Show repo status only (no network operations)"
+      echo "  (default)       Pull latest changes on each repo's current branch"
+      echo "  --fetch-only    Fetch from remotes without merging"
+      echo "  --status        Show repo status only (no network operations)"
+      echo "  --no-recover    Don't auto-switch stale branches to default"
       echo ""
-      echo "Scans all first-level subdirectories in: \$PROJECT_ROOT/.."
+      echo "Scans all first-level git subdirectories in the project root."
       exit 0
       ;;
     *) echo -e "${RED}Unknown flag:${RESET} $1"; exit 1 ;;
   esac
 done
+
+# ─── Helpers ──────────────────────────────────────────────────────────
+
+# Detect the default branch for a repo (main, master, etc.)
+default_branch() {
+  local dir="$1"
+  # Try symbolic-ref first (most reliable after a fetch)
+  local ref
+  ref="$(git -C "$dir" symbolic-ref refs/remotes/origin/HEAD 2>/dev/null || true)"
+  if [[ -n "$ref" ]]; then
+    echo "${ref#refs/remotes/origin/}"
+    return
+  fi
+  # Fallback: check for common names
+  for candidate in main master develop; do
+    if git -C "$dir" rev-parse --verify "origin/$candidate" &>/dev/null; then
+      echo "$candidate"
+      return
+    fi
+  done
+  echo ""
+}
+
+# Classify a pull/rebase error from stderr
+classify_error() {
+  local stderr="$1"
+  if echo "$stderr" | grep -qi "no such ref was fetched"; then
+    echo "stale_upstream"
+  elif echo "$stderr" | grep -qi "CONFLICT\|could not apply\|Failed to merge"; then
+    echo "merge_conflict"
+  elif echo "$stderr" | grep -qi "Could not resolve host\|unable to access\|Connection refused"; then
+    echo "network_error"
+  else
+    echo "unknown"
+  fi
+}
 
 # ─── Discover git repos ──────────────────────────────────────────────
 REPOS=()
@@ -76,6 +120,7 @@ OK=0
 SKIPPED=0
 FAILED=0
 UPDATED=0
+RECOVERED=0
 
 # ─── Process each repository ─────────────────────────────────────────
 for repo_dir in "${REPOS[@]}"; do
@@ -86,6 +131,7 @@ for repo_dir in "${REPOS[@]}"; do
   # Get current branch
   branch="$(git -C "$repo_dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo "detached")"
 
+  # ── Status mode ──────────────────────────────────────────────────
   if [[ "$MODE" == "status" ]]; then
     dirty="$(git -C "$repo_dir" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
     behind="$(git -C "$repo_dir" rev-list --count HEAD..@{upstream} 2>/dev/null || echo "?")"
@@ -106,48 +152,87 @@ for repo_dir in "${REPOS[@]}"; do
     continue
   fi
 
-  # Check for uncommitted changes that would block a pull
-  if [[ "$MODE" == "pull" ]]; then
-    dirty="$(git -C "$repo_dir" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
-    if [[ "$dirty" != "0" ]]; then
-      echo -e "${YELLOW}DIRTY${RESET} ${DIM}($branch, $dirty uncommitted files — skipping pull)${RESET}"
-      ((SKIPPED++))
-      continue
-    fi
+  # ── Fetch first (prune stale remote refs) ────────────────────────
+  fetch_err=""
+  if ! fetch_err="$(git -C "$repo_dir" fetch --all --prune 2>&1)"; then
+    error_type="$(classify_error "$fetch_err")"
+    echo -e "${RED}FAIL${RESET}  ${DIM}($branch — ${error_type//_/ })${RESET}"
+    ((FAILED++))
+    continue
   fi
 
-  # Fetch or pull
+  # ── Fetch-only mode ──────────────────────────────────────────────
   if [[ "$MODE" == "fetch" ]]; then
-    if git -C "$repo_dir" fetch --all --prune --quiet 2>/dev/null; then
-      echo -e "${GREEN}FETCH${RESET} ${DIM}($branch)${RESET}"
-      ((OK++))
-    else
-      echo -e "${RED}FAIL${RESET}  ${DIM}($branch — fetch failed)${RESET}"
-      ((FAILED++))
-    fi
-  else
-    before="$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null)"
-    if git -C "$repo_dir" pull --rebase --quiet 2>/dev/null; then
-      after="$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null)"
-      if [[ "$before" != "$after" ]]; then
-        commits="$(git -C "$repo_dir" rev-list --count "$before..$after" 2>/dev/null || echo "?")"
-        echo -e "${GREEN}PULL${RESET}  ${DIM}($branch, +${commits} commits)${RESET}"
-        ((UPDATED++))
-      else
-        echo -e "${GREEN}OK${RESET}    ${DIM}($branch, already up to date)${RESET}"
+    echo -e "${GREEN}FETCH${RESET} ${DIM}($branch)${RESET}"
+    ((OK++))
+    continue
+  fi
+
+  # ── Check for uncommitted changes ────────────────────────────────
+  dirty="$(git -C "$repo_dir" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+  if [[ "$dirty" != "0" ]]; then
+    echo -e "${YELLOW}DIRTY${RESET} ${DIM}($branch, $dirty uncommitted files — skipping pull)${RESET}"
+    ((SKIPPED++))
+    continue
+  fi
+
+  # ── Detect stale upstream ────────────────────────────────────────
+  if ! git -C "$repo_dir" rev-parse --verify "@{upstream}" &>/dev/null; then
+    if [[ "$RECOVER" == true ]]; then
+      default="$(default_branch "$repo_dir")"
+      if [[ -z "$default" ]]; then
+        echo -e "${RED}FAIL${RESET}  ${DIM}($branch — stale upstream, no default branch found)${RESET}"
+        ((FAILED++))
+        continue
       fi
-      ((OK++))
+      before="$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null)"
+      if git -C "$repo_dir" checkout "$default" --quiet 2>/dev/null \
+         && git -C "$repo_dir" pull --rebase --quiet 2>/dev/null; then
+        after="$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null)"
+        if [[ "$before" != "$after" ]]; then
+          commits="$(git -C "$repo_dir" rev-list --count "$before..$after" 2>/dev/null || echo "?")"
+          echo -e "${CYAN}RECOVER${RESET} ${DIM}($branch → $default, +${commits} commits)${RESET}"
+        else
+          echo -e "${CYAN}RECOVER${RESET} ${DIM}($branch → $default, up to date)${RESET}"
+        fi
+        ((RECOVERED++))
+      else
+        echo -e "${RED}FAIL${RESET}  ${DIM}($branch — recovery to $default failed)${RESET}"
+        ((FAILED++))
+      fi
     else
-      echo -e "${RED}FAIL${RESET}  ${DIM}($branch — pull failed, check manually)${RESET}"
-      ((FAILED++))
+      echo -e "${YELLOW}STALE${RESET} ${DIM}($branch — upstream deleted, use default branch manually)${RESET}"
+      ((SKIPPED++))
     fi
+    continue
+  fi
+
+  # ── Pull with rebase ─────────────────────────────────────────────
+  before="$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null)"
+  pull_err=""
+  if pull_err="$(git -C "$repo_dir" pull --rebase 2>&1)"; then
+    after="$(git -C "$repo_dir" rev-parse HEAD 2>/dev/null)"
+    if [[ "$before" != "$after" ]]; then
+      commits="$(git -C "$repo_dir" rev-list --count "$before..$after" 2>/dev/null || echo "?")"
+      echo -e "${GREEN}PULL${RESET}  ${DIM}($branch, +${commits} commits)${RESET}"
+      ((UPDATED++))
+    else
+      echo -e "${GREEN}OK${RESET}    ${DIM}($branch, already up to date)${RESET}"
+    fi
+    ((OK++))
+  else
+    error_type="$(classify_error "$pull_err")"
+    # Abort any in-progress rebase so the repo isn't left in a broken state
+    git -C "$repo_dir" rebase --abort 2>/dev/null || true
+    echo -e "${RED}FAIL${RESET}  ${DIM}($branch — ${error_type//_/ })${RESET}"
+    ((FAILED++))
   fi
 done
 
 # ─── Summary ──────────────────────────────────────────────────────────
 echo ""
 echo -e "${DIM}$(printf '─%.0s' {1..60})${RESET}"
-echo -e "  ${GREEN}OK: $OK${RESET}  ${YELLOW}Skipped: $SKIPPED${RESET}  ${RED}Failed: $FAILED${RESET}  Updated: $UPDATED"
+echo -e "  ${GREEN}OK: $OK${RESET}  ${CYAN}Recovered: $RECOVERED${RESET}  ${YELLOW}Skipped: $SKIPPED${RESET}  ${RED}Failed: $FAILED${RESET}  Updated: $UPDATED"
 echo ""
 
 [[ $FAILED -gt 0 ]] && exit 1

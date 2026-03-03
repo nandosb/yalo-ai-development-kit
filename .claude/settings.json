@@ -24,6 +24,7 @@
       "Bash(npx tsc*)",
       "Bash(gh pr create*)",
       "Bash(.claude/scripts/*)",
+      "Bash(bash .claude/scripts/*)",
       "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(grep:*)",
