@@ -20,15 +20,28 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 1. **Load workspace.yaml** from the monorepo root. Read Notion config and
    the list of allowed repositories.
 
-2. **Verify Notion permissions.** Before doing any work, test that the Notion
-   MCP can both read and write to the configured `home_directory`. Fetch the
-   home directory page using `notion-fetch`. If the fetch fails or returns an
-   access error:
+2. **Verify MCP permissions.** Before doing any work, check both integrations:
+
+   **Notion:** Fetch the configured `home_directory` page using `notion-fetch`.
+   If the fetch fails or returns an access error:
    - Tell the user: "The Notion integration does not have access to your
      home directory page. Please re-authorize the Notion MCP connection
      (run `/mcp` to check status) and ensure the integration has edit
      access to the target page."
-   - **STOP.** Do not proceed until permissions are confirmed.
+   - **STOP.** Do not proceed.
+
+   **Figma:** Extract the Figma design link from the PRD's Section 6
+   (Prototype / Design Reference) and attempt to fetch the file metadata
+   using the Figma MCP. If the fetch fails, returns an auth error, or
+   the Figma MCP is not available:
+   - Tell the user: "The Figma integration is not connected or does not
+     have access to the design file. Please re-authorize the Figma MCP
+     connection (run `/mcp` to check status) and ensure the file is
+     accessible to the integration."
+   - **STOP.** Do not proceed.
+
+   If either check fails, list all failures together so the user can fix
+   them in one pass.
 
 3. **Fetch the PRD** from Notion using the MCP. Read it completely. Also look
    for a linked Scoping Document and fetch it if one exists.
@@ -54,8 +67,8 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
      process, not inputs to this one
 
    Everything else is **blocking** — including `NEEDS HUMAN INPUT`, unresolved
-   Open Questions, empty sections, missing Figma link, and any `TBD` without
-   an accompanying resolution.
+   Open Questions, empty sections, and any `TBD` without an accompanying
+   resolution. (Missing Figma link is already caught in step 2.)
 
    **If blocking items exist:**
    - List **every single one** to the user, grouped by document and section,
@@ -70,12 +83,8 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
      is aware.
    - **Proceed** with generation.
 
-5. **Extract the Figma design link** from the PRD (Section 6: Prototype /
-   Design Reference). If no Figma link exists, STOP and ask the user to add
-   one to the PRD — the Data UI Inventory cannot be generated without designs.
-
-6. **Use the Figma MCP to inspect the design file.** From the Figma link,
-   pull:
+5. **Use the Figma MCP to inspect the design file.** The Figma link and
+   auth were already verified in step 2. From the design file, pull:
    - Page/frame structure and names
    - Component instances and their variant properties
    - Layout hierarchy (parent-child relationships between frames)
@@ -87,7 +96,7 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    Section 3 of the document. If the PRD does not list specific node IDs,
    identify the top-level frames in the Figma file and capture those.
 
-7. **Identify affected frontend repositories** from workspace.yaml (or the
+6. **Identify affected frontend repositories** from workspace.yaml (or the
    Scoping Doc if available). For each one, read its `CLAUDE.md` to understand:
    - UI framework (React, Vue, etc.) and version
    - Component library / design system in use (MUI, YDS, custom, etc.)
@@ -95,11 +104,11 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    - Routing patterns
    - Project structure conventions
 
-8. **If a Data UI Inventory template is configured** in workspace.yaml
+7. **If a Data UI Inventory template is configured** in workspace.yaml
    (`templates.data_ui_inventory`), fetch it from Notion and use its structure
    as the authoritative layout. Otherwise, use the default structure below.
 
-9. **Generate the Data UI Inventory** with the following structure:
+8. **Generate the Data UI Inventory** with the following structure:
 
    ---
 
@@ -253,13 +262,13 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 
    ---
 
-10. **Create a new Notion page** under the workspace home directory.
+9. **Create a new Notion page** under the workspace home directory.
    Title format: `Data UI Inventory: <Feature Name>`.
 
-11. **Create the inline Components database** on the page using the Notion
+10. **Create the inline Components database** on the page using the Notion
     MCP `create-database` tool with the schema defined in section 4.
 
-12. **Return the Notion page URL** to the user.
+11. **Return the Notion page URL** to the user.
 
 ## Important
 
