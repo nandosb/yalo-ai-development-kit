@@ -21,21 +21,40 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 2. **Fetch the PRD** from Notion using the MCP. Read it completely.
 
 3. **Validate the PRD is complete.** Scan the entire document for any sections
-   that require human intervention. Look for ALL of the following markers:
+   that require human intervention. Check for ALL of the following markers:
    - `⚠️ NEEDS HUMAN INPUT` or `NEEDS HUMAN INPUT`
    - Open Questions marked as unresolved (`OQ-x` items without an answer)
    - Sections containing `TBD`, `TODO`, `[placeholder]`, or `[to be defined]`
    - Empty or stub sections (e.g. a heading with no content underneath)
    - Business Case section (Section 2) missing numbers or KPIs
 
-   If ANY unresolved items are found:
+   **Classify each marker as blocking or non-blocking:**
+
+   A marker is **non-blocking** (warn only) when ALL of these are true:
+   - It is a `TBD` or `TODO` inside a table cell
+   - The same row has a Resolution, Notes, or similar column that explicitly
+     acknowledges it (e.g. "Not relevant in this moment", "Deferred to
+     scoping", "Will be determined during engineering estimation")
+   - The field is inherently a downstream concern — such as Duration,
+     Estimate, or Timeline fields whose values are outputs of the scoping
+     process, not inputs to it
+
+   Everything else is **blocking** — including `NEEDS HUMAN INPUT`, unresolved
+   Open Questions, empty sections, and any `TBD` without an accompanying
+   resolution.
+
+   **If blocking items exist:**
    - List **every single one** to the user, grouped by section, including the
      exact marker text and its location in the document.
    - Tell the user: "The PRD has unresolved items that must be completed before
      a Scoping Document can be generated. Please resolve them in Notion and
      re-run this skill."
    - **STOP. Do NOT proceed.** Do not generate a partial scoping doc.
-     Do not skip or assume answers for unresolved items.
+
+   **If only non-blocking items exist:**
+   - List them in an "Acknowledged TBDs (non-blocking)" section so the user
+     is aware.
+   - **Proceed** with generation.
 
 4. **Identify which repositories** from workspace.yaml are relevant to this
    feature. If unclear, ask the user.

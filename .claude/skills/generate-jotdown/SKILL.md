@@ -21,7 +21,7 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
    linked PRD as well.
 
 3. **Validate that both the Scoping Doc and PRD are complete.** Scan both
-   documents for any sections that require human intervention. Look for ALL
+   documents for any sections that require human intervention. Check for ALL
    of the following markers in each document:
    - `⚠️ NEEDS HUMAN INPUT` or `NEEDS HUMAN INPUT`
    - Open Questions marked as unresolved (`OQ-x` items without an answer)
@@ -31,14 +31,33 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
    - PRD requirements (`REQ-xx`) referenced in the Scoping Doc that are
      incomplete or missing from the PRD
 
-   If ANY unresolved items are found in either document:
+   **Classify each marker as blocking or non-blocking:**
+
+   A marker is **non-blocking** (warn only) when ALL of these are true:
+   - It is a `TBD` or `TODO` inside a table cell
+   - The same row has a Resolution, Notes, or similar column that explicitly
+     acknowledges it (e.g. "Not relevant in this moment", "Deferred to
+     scoping", "Will be determined during engineering estimation")
+   - The field is inherently a downstream concern — such as Duration,
+     Estimate, or Timeline fields whose values are outputs of a later
+     process, not inputs to this one
+
+   Everything else is **blocking** — including `NEEDS HUMAN INPUT`, unresolved
+   Open Questions, empty sections, and any `TBD` without an accompanying
+   resolution.
+
+   **If blocking items exist:**
    - List **every single one** to the user, grouped by document and section,
      including the exact marker text and its location.
    - Tell the user: "The source documents have unresolved items that must be
      completed before a Jot Down can be generated. Please resolve them in
      Notion and re-run this skill."
    - **STOP. Do NOT proceed.** Do not generate a partial Jot Down.
-     Do not skip or assume answers for unresolved items.
+
+   **If only non-blocking items exist:**
+   - List them in an "Acknowledged TBDs (non-blocking)" section so the user
+     is aware.
+   - **Proceed** with generation.
 
 4. **Identify affected repositories** from the Scoping Doc. For each one,
    navigate to the repo path and read its `CLAUDE.md`.
