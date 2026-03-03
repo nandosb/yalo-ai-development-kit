@@ -69,14 +69,40 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
      is aware.
    - **Proceed** with generation.
 
-5. **Identify affected repositories** from the Scoping Doc. For each one,
-   navigate to the repo path and read its `CLAUDE.md`.
+5. **Select milestone scope.** Check if the Scoping Doc contains milestones
+   (look for a "Steps & Milestones" section, a numbered milestone list, or a
+   phasing table). If milestones are found:
 
-6. **Read relevant source code** in the affected repos to understand current
+   - Present them to the user via `AskUserQuestion`, listing each milestone
+     by name/number (e.g. "Milestone 1: Activity Log Backend",
+     "Milestone 2: Export Backend"). Include a brief scope summary for each.
+   - Let the user pick **one or more** milestones (`multiSelect: true`).
+   - At least one milestone must be selected to proceed.
+
+   **Each selected milestone produces a separate Jot Down document.** If the
+   user selects milestones 1, 2, and 3, the skill generates three independent
+   Notion pages:
+   - `Jot Down — <Feature> (Milestone 1: Activity Log Backend)`
+   - `Jot Down — <Feature> (Milestone 2: Export Backend)`
+   - `Jot Down — <Feature> (Milestone 3: Import Backend)`
+
+   Steps 6–11 are executed **once per selected milestone**. Each iteration
+   is scoped to that milestone only — database changes, API specs, service
+   interactions, and deployment stages must be relevant to that milestone.
+   Cross-milestone dependencies should be noted but not detailed.
+
+   If no milestones are found in the Scoping Doc, skip this step and
+   generate a single Jot Down covering the entire scope.
+
+6. **Identify affected repositories** from the Scoping Doc (filtered to the
+   current milestone). For each one, navigate to the repo path and read
+   its `CLAUDE.md`.
+
+7. **Read relevant source code** in the affected repos to understand current
    implementation details: data models, API endpoints, service interactions,
    existing patterns.
 
-7. **Surface architectural decisions.** Before generating, identify any
+8. **Surface architectural decisions.** Before generating, identify any
    design choices where multiple valid approaches exist that were not already
    resolved in the Scoping Doc. Common examples:
 
@@ -105,13 +131,15 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
    possible (up to 4 questions per `AskUserQuestion` call). Do NOT silently
    pick an approach — always ask.
 
-8. **If a Jot Down template is configured** in workspace.yaml, follow its
+9. **If a Jot Down template is configured** in workspace.yaml, follow its
    structure. Otherwise, use the default structure below.
 
-9. **Generate the Jot Down Implementation Spec:**
+10. **Generate the Jot Down Implementation Spec:**
 
-   ### Title: Jot Down — <Feature Name>
+   ### Title: Jot Down — <Feature Name> (Milestone N: <Milestone Name>)
+   If covering the full scope (no milestones), omit the parenthetical.
    ### References: [PRD link] | [Scoping Doc link]
+   ### Milestone: N of M — <Milestone Name>
    ### Author / Date / Status: Draft
 
    ### 1. Architectural Decisions
@@ -163,10 +191,13 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
    What needs to be tested at each level (unit, integration, e2e)?
    Key test scenarios.
 
-10. **Create a new Notion page** under the workspace home directory.
-    Title format: `Jot Down: <Feature Name>`.
+11. **Create a new Notion page** under the workspace home directory.
+    Title format: `Jot Down: <Feature Name> (Milestone N: <Name>)`.
+    If covering the full scope (no milestones): `Jot Down: <Feature Name>`.
 
-11. **Return the Notion page URL** to the user.
+12. **Repeat steps 6–11** for each remaining selected milestone.
+
+13. **Return all Notion page URLs** to the user, listed by milestone.
 
 ## Important
 
