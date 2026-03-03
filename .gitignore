@@ -1,0 +1,8 @@
+# Local overrides
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+
+# Metrics data (safety net — actual data lives at ~/.claude/metrics/)
+*.jsonl

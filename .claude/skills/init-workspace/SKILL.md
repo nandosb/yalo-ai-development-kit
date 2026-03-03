@@ -181,6 +181,26 @@ No arguments required. This skill is a guided wizard.
     - If everything is green: "You are all set! Try
       `/generate-prd <your feature idea>` to create your first PRD."
 
+15. **Display metrics status:**
+
+    Check if `~/.claude/metrics/events/` exists and contains files.
+
+    ```
+    Metrics
+    ─────────────────────────────────────────
+    Status:          Active (hooks configured)
+    Events logged:   <N> events across <M> days
+    Storage:         ~/.claude/metrics/events/
+    ```
+
+    If no events directory exists: "No events logged yet. Metrics are
+    collected automatically starting with your next session."
+
+    If `jq` is not installed, warn: "jq is not installed. Metrics
+    collection is disabled. Install with `brew install jq`."
+
+    Always display: "Run `/metrics` to see usage reports."
+
 ## Important
 
 - This skill modifies ONLY `workspace.yaml`. It must NEVER modify anything

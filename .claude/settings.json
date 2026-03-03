@@ -23,6 +23,9 @@
       "Bash(npm run build*)",
       "Bash(npx tsc*)",
       "Bash(gh pr create*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
       "mcp__notion__notion-fetch",
       "mcp__claude_ai_Notion__notion-fetch",
       "mcp__claude_ai_Notion__notion-create-database",
@@ -30,7 +33,8 @@
       "mcp__claude_ai_Notion__notion-create-page",
       "mcp__claude_ai_Notion__notion-update-page",
       "mcp__linear__linear-fetch",
-      "mcp__figma__figma-fetch"
+      "mcp__figma__figma-fetch",
+      "mcp__linear__list_teams"
     ],
     "deny": [
       "Bash(git push --force*)",
@@ -64,5 +68,94 @@
       "command": "npx",
       "args": ["-y", "@playwright/mcp@latest"]
     }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh",
+            "async": true
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".claude/scripts/metrics-logger.sh",
+            "async": true
+          }
+        ]
+      }
+    ]
   }
 }

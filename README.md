@@ -165,6 +165,18 @@ Orchestrates the autonomous coding loop. Spawns three agents in sequence:
 **Input:** Linear issue identifier (e.g. `YAL-123`)
 **Output:** Git branch with code, tests, and docs ready for human review
 
+---
+
+### `/metrics`
+
+Display usage metrics from local telemetry data collected during Claude Code
+sessions. Shows session counts, skill usage rankings, agent activity, tool
+frequency, MCP call counts, failure rates, and context pressure.
+
+**Input:** Optional flags: `--today`, `--session`, `--days N`, `--skill <name>`, `--failures`
+**Output:** Formatted summary tables in the terminal
+**Prerequisite:** `jq` must be installed (`brew install jq`)
+
 ## Setup — Project Directory Model
 
 Each engineer creates a **project directory** that contains the toolkit
@@ -189,6 +201,7 @@ alongside the repositories they work on:
 
 - [Claude Code](https://claude.com/claude-code) installed and authenticated
 - Node.js (v18+) and npm — required for the Playwright MCP server
+- [jq](https://jqlang.github.io/jq/) — required for metrics collection (`brew install jq`)
 - Git SSH access to your team's repositories
 - Your team's Linear team name and Notion home page URL
 - (Optional) Figma account for `/generate-data-ui-inventory`
@@ -320,7 +333,11 @@ yalo-ai-development-kit/
 ├── ONBOARDING.md                     # Step-by-step setup guide
 ├── .claude/
 │   ├── CLAUDE.md                     # Instructions for Claude Code
-│   ├── settings.json                 # MCP servers + permissions
+│   ├── settings.json                 # MCP servers + permissions + hooks
+│   ├── scripts/
+│   │   └── metrics-logger.sh        # Telemetry hook handler
+│   ├── templates/
+│   │   └── metrics-config.yaml      # Metrics config template (for future HTTP transport)
 │   ├── skills/
 │   │   ├── init-workspace/          # Setup wizard for workspace + MCPs
 │   │   ├── init-claude-context/      # Generate CLAUDE.md for a repo
@@ -329,11 +346,13 @@ yalo-ai-development-kit/
 │   │   ├── generate-data-ui-inventory/ # Frontend UI inventory
 │   │   ├── generate-jotdown/        # Jot Down implementation spec
 │   │   ├── generate-task-breakdown/ # Linear issue creation
-│   │   └── implement-task/          # Autonomous coding loop
+│   │   ├── implement-task/          # Autonomous coding loop
+│   │   └── metrics/                 # Usage metrics reporting
 │   └── agents/
 │       ├── coding-agent.md          # Writes code + tests
 │       ├── test-agent.md            # Validates implementation
-│       └── documentator-agent.md    # Updates documentation
+│       ├── documentator-agent.md    # Updates documentation
+│       └── codebase-scanner.md      # Scans repos for CLAUDE.md + ARCHITECTURE.md
 ```
 
 ### Engineer's Project Directory (working copy)

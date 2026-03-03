@@ -1,0 +1,35 @@
+# =============================================================================
+# Yalo AI SDLC — Metrics Configuration
+# =============================================================================
+# Copy this file to ~/.claude/metrics/config.yaml to customize behavior.
+# The metrics logger works with sensible defaults if this file is absent.
+# =============================================================================
+
+# Local storage settings
+storage:
+  events_dir: "~/.claude/metrics/events"
+  retention_days: 90
+
+# ─── Transport (future) ─────────────────────────────────────────────
+# Uncomment and configure when ready to send metrics to a remote ingestor.
+#
+# transport:
+#   # "local" — write to JSONL files only (default)
+#   # "http"  — POST events to a remote endpoint
+#   type: "local"
+#
+#   http:
+#     endpoint: "https://metrics.yalo.ai/v1/events"
+#     auth_token_env: "YALO_METRICS_TOKEN"    # env var holding the bearer token
+#     batch_size: 50                           # buffer N events before flushing
+#     flush_interval_seconds: 30               # or flush every N seconds
+#     retry_max: 3                             # retry failed POSTs
+#     timeout_seconds: 10                      # per-request timeout
+
+# ─── Privacy overrides ──────────────────────────────────────────────
+# These match the script defaults. Uncomment to change behavior.
+#
+# privacy:
+#   log_bash_commands_on_success: false   # never log successful bash commands
+#   log_file_contents: false              # never log file contents (Edit/Write)
+#   log_free_text_prompts: false          # never log non-skill prompts
