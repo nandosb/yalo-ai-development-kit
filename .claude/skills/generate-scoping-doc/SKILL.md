@@ -18,7 +18,17 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 1. **Load workspace.yaml** from the monorepo root. Read Notion config and
    the list of allowed repositories.
 
-2. **Fetch the PRD** from Notion using the MCP. Read it completely.
+2. **Verify Notion permissions.** Before doing any work, test that the Notion
+   MCP can both read and write to the configured `home_directory`. Fetch the
+   home directory page using `notion-fetch`. If the fetch fails or returns an
+   access error:
+   - Tell the user: "The Notion integration does not have access to your
+     home directory page. Please re-authorize the Notion MCP connection
+     (run `/mcp` to check status) and ensure the integration has edit
+     access to the target page."
+   - **STOP.** Do not proceed until permissions are confirmed.
+
+3. **Fetch the PRD** from Notion using the MCP. Read it completely.
 
 3. **Validate the PRD is complete.** Scan the entire document for any sections
    that require human intervention. Check for ALL of the following markers:
@@ -56,16 +66,16 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
      is aware.
    - **Proceed** with generation.
 
-4. **Identify which repositories** from workspace.yaml are relevant to this
+5. **Identify which repositories** from workspace.yaml are relevant to this
    feature. If unclear, ask the user.
 
-5. **For each relevant repository**, read its `CLAUDE.md` to understand
+6. **For each relevant repository**, read its `CLAUDE.md` to understand
    architecture, patterns, and constraints.
 
-6. **If a scoping doc template is configured** in workspace.yaml, fetch and
+7. **If a scoping doc template is configured** in workspace.yaml, fetch and
    follow its structure. Otherwise, use the default structure below.
 
-7. **Generate the Scoping Document:**
+8. **Generate the Scoping Document:**
 
    ### Title: Scoping — <Feature Name>
    ### PRD Reference: [link to PRD]
@@ -97,16 +107,16 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    ### 6. Affected Services
    Table: Service | Changes Required | Estimated Complexity (S/M/L)
 
-8. **Create a new Notion page** under the workspace home directory.
+9. **Create a new Notion page** under the workspace home directory.
    Title format: `Scoping: <Feature Name>`.
 
-9. **Return the Notion page URL** to the user.
+10. **Return the Notion page URL** to the user.
 
 ## Important
 
 - Ground the scoping doc in the actual codebase. Reference specific services,
   modules, and patterns from the repo CLAUDE.md files.
-- The validation in step 3 ensures the PRD is complete before generation begins.
+- The validation in step 4 ensures the PRD is complete before generation begins.
   If validation was somehow bypassed, STOP and re-run validation. Do not fill
   in assumptions silently.
 - Milestones must be concrete and ordered. "Build the thing" is not a milestone.

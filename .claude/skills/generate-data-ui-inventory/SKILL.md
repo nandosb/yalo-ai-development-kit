@@ -20,10 +20,20 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 1. **Load workspace.yaml** from the monorepo root. Read Notion config and
    the list of allowed repositories.
 
-2. **Fetch the PRD** from Notion using the MCP. Read it completely. Also look
+2. **Verify Notion permissions.** Before doing any work, test that the Notion
+   MCP can both read and write to the configured `home_directory`. Fetch the
+   home directory page using `notion-fetch`. If the fetch fails or returns an
+   access error:
+   - Tell the user: "The Notion integration does not have access to your
+     home directory page. Please re-authorize the Notion MCP connection
+     (run `/mcp` to check status) and ensure the integration has edit
+     access to the target page."
+   - **STOP.** Do not proceed until permissions are confirmed.
+
+3. **Fetch the PRD** from Notion using the MCP. Read it completely. Also look
    for a linked Scoping Document and fetch it if one exists.
 
-3. **Validate that the PRD and Scoping Doc (if present) are complete.** Scan
+4. **Validate that the PRD and Scoping Doc (if present) are complete.** Scan
    both documents for any sections that require human intervention. Check for
    ALL of the following markers:
    - `⚠️ NEEDS HUMAN INPUT` or `NEEDS HUMAN INPUT`
@@ -60,18 +70,18 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
      is aware.
    - **Proceed** with generation.
 
-4. **Extract the Figma design link** from the PRD (Section 6: Prototype /
+5. **Extract the Figma design link** from the PRD (Section 6: Prototype /
    Design Reference). If no Figma link exists, STOP and ask the user to add
    one to the PRD — the Data UI Inventory cannot be generated without designs.
 
-5. **Use the Figma MCP to inspect the design file.** From the Figma link,
+6. **Use the Figma MCP to inspect the design file.** From the Figma link,
    pull:
    - Page/frame structure and names
    - Component instances and their variant properties
    - Layout hierarchy (parent-child relationships between frames)
    - Key screen states (default, loading, error, empty, populated)
 
-6. **Identify affected frontend repositories** from workspace.yaml (or the
+7. **Identify affected frontend repositories** from workspace.yaml (or the
    Scoping Doc if available). For each one, read its `CLAUDE.md` to understand:
    - UI framework (React, Vue, etc.) and version
    - Component library / design system in use (MUI, YDS, custom, etc.)
@@ -79,11 +89,11 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
    - Routing patterns
    - Project structure conventions
 
-7. **If a Data UI Inventory template is configured** in workspace.yaml
+8. **If a Data UI Inventory template is configured** in workspace.yaml
    (`templates.data_ui_inventory`), fetch it from Notion and use its structure
    as the authoritative layout. Otherwise, use the default structure below.
 
-8. **Generate the Data UI Inventory** with the following structure:
+9. **Generate the Data UI Inventory** with the following structure:
 
    ---
 
@@ -228,20 +238,20 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
 
    ---
 
-9. **Create a new Notion page** under the workspace home directory.
+10. **Create a new Notion page** under the workspace home directory.
    Title format: `Data UI Inventory: <Feature Name>`.
 
-10. **Create the inline Components database** on the page using the Notion
+11. **Create the inline Components database** on the page using the Notion
     MCP `create-database` tool with the schema defined in section 4.
 
-11. **Return the Notion page URL** to the user.
+12. **Return the Notion page URL** to the user.
 
 ## Important
 
 - Ground every component in the Figma design. Do not invent components that
   are not in the design. If the design is ambiguous, flag it as an Open
   Question rather than guessing.
-- The validation in step 3 ensures source documents are complete before
+- The validation in step 4 ensures source documents are complete before
   generation begins. If validation was somehow bypassed, STOP and re-run
   validation.
 - Component names must match the Figma layer names (converted to PascalCase)

@@ -20,11 +20,21 @@ Can be a few sentences or a detailed brief.
 1. **Load workspace.yaml** from the monorepo root. Read the Notion
    `home_directory` and `templates.prd` values.
 
-2. **If a PRD template is configured**, fetch it from Notion using the MCP and
-   use its structure as the authoritative layout. Otherwise, use the default
-   structure defined in step 4 below.
+2. **Verify Notion permissions.** Before doing any work, test that the Notion
+   MCP can both read and write to the configured `home_directory`. Fetch the
+   home directory page using `notion-fetch`. If the fetch fails or returns an
+   access error:
+   - Tell the user: "The Notion integration does not have access to your
+     home directory page. Please re-authorize the Notion MCP connection
+     (run `/mcp` to check status) and ensure the integration has edit
+     access to the target page."
+   - **STOP.** Do not proceed until permissions are confirmed.
 
-3. **Ask clarifying questions** before generating. Gather enough information to
+3. **If a PRD template is configured**, fetch it from Notion using the MCP and
+   use its structure as the authoritative layout. Otherwise, use the default
+   structure defined in step 5 below.
+
+4. **Ask clarifying questions** before generating. Gather enough information to
    fill every mandatory section. At minimum, ask about:
 
    **Product & People:**
@@ -59,7 +69,7 @@ Can be a few sentences or a detailed brief.
    for what is missing. If the input is too vague to produce a useful PRD, say
    so and request more detail rather than generating filler.
 
-4. **Generate the PRD** with this structure. Every item that gets an ID must
+5. **Generate the PRD** with this structure. Every item that gets an ID must
    use the specified prefix and sequential numbering (G-1, G-2, ...; NG-1;
    US-01, US-02, ...; REQ-01; V-01; OQ-1). IDs are mandatory — they enable
    traceability across Linear tickets, scoping docs, and design reviews.
@@ -246,7 +256,7 @@ Can be a few sentences or a detailed brief.
    Bulleted list: external dependencies, internal blockers, required decisions
    (reference OQ IDs where applicable).
 
-5. **Create a new Notion page** under the configured home directory using the
+6. **Create a new Notion page** under the configured home directory using the
    Notion MCP. Title format: `PRD: <Feature Name>`.
 
    When creating the page, use Notion's enhanced markdown format to produce:
@@ -259,7 +269,7 @@ Can be a few sentences or a detailed brief.
    - Checkbox lists for acceptance criteria in the Requirements section
    - Bold formatting for requirement IDs and user story IDs
 
-6. **Return the Notion page URL** to the user.
+7. **Return the Notion page URL** to the user.
 
 ## ID Numbering Reference
 

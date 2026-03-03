@@ -17,10 +17,20 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
 
 1. **Load workspace.yaml** from the monorepo root.
 
-2. **Fetch the Scoping Document** from Notion via MCP. Find and fetch the
+2. **Verify Notion permissions.** Before doing any work, test that the Notion
+   MCP can both read and write to the configured `home_directory`. Fetch the
+   home directory page using `notion-fetch`. If the fetch fails or returns an
+   access error:
+   - Tell the user: "The Notion integration does not have access to your
+     home directory page. Please re-authorize the Notion MCP connection
+     (run `/mcp` to check status) and ensure the integration has edit
+     access to the target page."
+   - **STOP.** Do not proceed until permissions are confirmed.
+
+3. **Fetch the Scoping Document** from Notion via MCP. Find and fetch the
    linked PRD as well.
 
-3. **Validate that both the Scoping Doc and PRD are complete.** Scan both
+4. **Validate that both the Scoping Doc and PRD are complete.** Scan both
    documents for any sections that require human intervention. Check for ALL
    of the following markers in each document:
    - `⚠️ NEEDS HUMAN INPUT` or `NEEDS HUMAN INPUT`
@@ -59,17 +69,17 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
      is aware.
    - **Proceed** with generation.
 
-4. **Identify affected repositories** from the Scoping Doc. For each one,
+5. **Identify affected repositories** from the Scoping Doc. For each one,
    navigate to the repo path and read its `CLAUDE.md`.
 
-5. **Read relevant source code** in the affected repos to understand current
+6. **Read relevant source code** in the affected repos to understand current
    implementation details: data models, API endpoints, service interactions,
    existing patterns.
 
-6. **If a Jot Down template is configured** in workspace.yaml, follow its
+7. **If a Jot Down template is configured** in workspace.yaml, follow its
    structure. Otherwise, use the default structure below.
 
-7. **Generate the Jot Down Implementation Spec:**
+8. **Generate the Jot Down Implementation Spec:**
 
    ### Title: Jot Down — <Feature Name>
    ### References: [PRD link] | [Scoping Doc link]
@@ -116,10 +126,10 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Scoping Document.
    What needs to be tested at each level (unit, integration, e2e)?
    Key test scenarios.
 
-8. **Create a new Notion page** under the workspace home directory.
+9. **Create a new Notion page** under the workspace home directory.
    Title format: `Jot Down: <Feature Name>`.
 
-9. **Return the Notion page URL** to the user.
+10. **Return the Notion page URL** to the user.
 
 ## Important
 

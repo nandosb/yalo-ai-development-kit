@@ -1,13 +1,13 @@
 ---
 name: workspace-sync
-description: Scan the parent directory and git-update all sibling repositories
+description: Scan the workspace directory and git-update all repositories
 disable-model-invocation: true
 ---
 
 # /workspace-sync
 
-Discover all git repositories in the parent directory of the project root and
-update them. Runs the `workspace-sync.sh` script under the hood.
+Discover all git repositories in the current workspace directory and update
+them. Runs the `workspace-sync.sh` script under the hood.
 
 ## Input
 
