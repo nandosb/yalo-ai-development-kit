@@ -34,8 +34,11 @@ $ARGUMENTS — A Linear issue identifier (e.g. `YAL-123`).
      `max_lines_per_pr` limits.
    - If boundaries would be violated, report to user and abort.
 
-6. **Create a working branch:**
+6. **Pull latest from remote and create a working branch:**
    ```
+   git fetch origin
+   git checkout main
+   git pull origin main
    git checkout -b ai/<issue-id>-<slugified-title>
    ```
 
