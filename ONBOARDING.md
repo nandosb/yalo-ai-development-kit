@@ -65,7 +65,7 @@ claude
 ```
 
 ```
-/init-workspace
+/sdlc-init-workspace
 ```
 
 The wizard will:
@@ -76,7 +76,7 @@ The wizard will:
 3. **Show a summary** — report what is configured, what MCP servers are
    connected, and what to do next
 
-You can run `/init-workspace` again at any time to check your workspace status.
+You can run `/sdlc-init-workspace` again at any time to check your workspace status.
 It is idempotent — it only asks about missing values and always reports status.
 
 ## Step 6 — Initialize Your Repositories
@@ -84,8 +84,8 @@ It is idempotent — it only asks about missing values and always reports status
 For each repo in your `workspace.yaml`, run:
 
 ```
-/init-claude-context api-gateway
-/init-claude-context commerce-service
+/sdlc-init-claude-context api-gateway
+/sdlc-init-claude-context commerce-service
 ```
 
 This scans each repo and generates a `CLAUDE.md` file that the AI uses
@@ -96,7 +96,7 @@ to understand the codebase. Without it, skills produce lower-quality output.
 Try generating a simple PRD:
 
 ```
-/generate-prd Add a health check endpoint to the API gateway
+/sdlc-generate-prd Add a health check endpoint to the API gateway
 ```
 
 If Claude Code reads your `workspace.yaml`, connects to Notion, and asks

@@ -1,10 +1,10 @@
 ---
-name: implement-task
+name: sdlc-implement-task
 description: Implement a Linear issue by orchestrating the Coding, Test, and Documentator agents
 disable-model-invocation: true
 ---
 
-# /implement-task
+# /sdlc-implement-task
 
 Implement a Linear issue by orchestrating the Coding Agent, Test Agent, and
 Documentator Agent. This is the entry point for the autonomous coding loop.

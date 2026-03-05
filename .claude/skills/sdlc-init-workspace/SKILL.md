@@ -1,10 +1,10 @@
 ---
-name: init-workspace
+name: sdlc-init-workspace
 description: Interactive setup wizard that configures workspace.yaml and verifies MCP server connectivity
 disable-model-invocation: true
 ---
 
-# /init-workspace
+# /sdlc-init-workspace
 
 Interactive setup wizard for configuring your workspace. Walks through
 `workspace.yaml` to fill in missing values, verifies MCP server connectivity,
@@ -91,7 +91,7 @@ No arguments required. This skill is a guided wizard.
      "Your team '<name>' was not found. Available teams: [list]."
    - **If it fails:** Record status as "Not connected". Do NOT retry or
      block. Note: "Linear will prompt for sign-in the first time you use a
-     skill that needs it (/generate-task-breakdown, /implement-task)."
+     skill that needs it (/sdlc-generate-task-breakdown, /sdlc-implement-task)."
 
 8. **Check Notion MCP.** Attempt to fetch the configured
    `notion.home_directory` page using the Notion MCP.
@@ -104,8 +104,8 @@ No arguments required. This skill is a guided wizard.
      skills require Notion, so you will want to set this up soon."
 
 9. **Check Figma MCP.** Figma is optional — it is only needed for
-   `/generate-data-ui-inventory`.
-   - Ask: "Figma is optional (only needed for /generate-data-ui-inventory).
+   `/sdlc-generate-data-ui-inventory`.
+   - Ask: "Figma is optional (only needed for /sdlc-generate-data-ui-inventory).
      Would you like to test Figma connectivity now, or skip it?"
    - **If the user wants to test:** Ask for a Figma file URL and attempt to
      fetch it. Report success or failure.
@@ -135,13 +135,13 @@ No arguments required. This skill is a guided wizard.
     ─────────────────────────────────────────────────────────────────
     Server       Status          Skills that need it
     ─────────────────────────────────────────────────────────────────
-    Linear       <status>        /generate-task-breakdown,
-                                 /implement-task
-    Notion       <status>        /generate-prd, /generate-scoping-doc,
-                                 /generate-jotdown,
-                                 /generate-data-ui-inventory,
-                                 /generate-task-breakdown
-    Figma        <status>        /generate-data-ui-inventory
+    Linear       <status>        /sdlc-generate-task-breakdown,
+                                 /sdlc-implement-task
+    Notion       <status>        /sdlc-generate-prd, /sdlc-generate-scoping-doc,
+                                 /sdlc-generate-jotdown,
+                                 /sdlc-generate-data-ui-inventory,
+                                 /sdlc-generate-task-breakdown
+    Figma        <status>        /sdlc-generate-data-ui-inventory
     Playwright   Available       (local, no auth needed)
     ```
 
@@ -163,23 +163,23 @@ No arguments required. This skill is a guided wizard.
     ```
 
     If a repository has `CLAUDE.md` at the root but NOT in `.claude/`,
-    show a warning: "Legacy location — run `/init-claude-context <repo>`
+    show a warning: "Legacy location — run `/sdlc-init-claude-context <repo>`
     to move it to `.claude/CLAUDE.md`."
 
 14. **Display actionable next steps** based on what is still pending:
 
     - If any MCP is not connected: "Authenticate <server> by running any
-      skill that uses it, or run `/init-workspace` again after signing in."
+      skill that uses it, or run `/sdlc-init-workspace` again after signing in."
     - If any repository directory is missing: "Clone the missing
       repositories into your project directory:
       `git clone git@github.com:yalo-ai/<repo>.git`"
     - If any repository is missing `.claude/CLAUDE.md`: "Run
-      `/init-claude-context <repo>` to generate codebase context, or
-      `/init-claude-context --all` to generate for all repos in parallel."
+      `/sdlc-init-claude-context <repo>` to generate codebase context, or
+      `/sdlc-init-claude-context --all` to generate for all repos in parallel."
     - If any repository has a legacy root-level `CLAUDE.md`: "Run
-      `/init-claude-context <repo>` to migrate it to `.claude/CLAUDE.md`."
+      `/sdlc-init-claude-context <repo>` to migrate it to `.claude/CLAUDE.md`."
     - If everything is green: "You are all set! Try
-      `/generate-prd <your feature idea>` to create your first PRD."
+      `/sdlc-generate-prd <your feature idea>` to create your first PRD."
 
 15. **Display metrics status:**
 
@@ -199,7 +199,7 @@ No arguments required. This skill is a guided wizard.
     If `jq` is not installed, warn: "jq is not installed. Metrics
     collection is disabled. Install with `brew install jq`."
 
-    Always display: "Run `/metrics` to see usage reports."
+    Always display: "Run `/sdlc-metrics` to see usage reports."
 
 ## Important
 

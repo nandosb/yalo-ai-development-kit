@@ -1,10 +1,10 @@
 ---
-name: generate-prd
+name: sdlc-generate-prd
 description: Generate a Product Requirements Document in Notion from a feature description
 disable-model-invocation: true
 ---
 
-# /generate-prd
+# /sdlc-generate-prd
 
 Generate a Product Requirements Document in Notion under the workspace's
 configured home directory. The PRD follows Yalo's standard 11-section template

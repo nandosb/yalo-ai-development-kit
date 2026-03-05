@@ -1,10 +1,10 @@
 ---
-name: generate-task-breakdown
+name: sdlc-generate-task-breakdown
 description: Generate Linear issues with PERT sequencing from a Jot Down, Scoping Doc, and Data UI Inventory
 disable-model-invocation: true
 ---
 
-# /generate-task-breakdown
+# /sdlc-generate-task-breakdown
 
 Generate Linear issues with PERT sequencing from a Jot Down Implementation
 Spec, enriched by the Scoping Doc and Data UI Inventory.
@@ -152,7 +152,7 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing Jot Down document
 
 ## Important
 
-- Task descriptions must be detailed enough for `/implement-task` to execute
+- Task descriptions must be detailed enough for `/sdlc-implement-task` to execute
   without additional context beyond the task description + repo CLAUDE.md.
 - The validation in step 5 ensures no "NEEDS HUMAN INPUT" sections reach task
   creation. If validation was somehow bypassed, STOP and re-run validation.

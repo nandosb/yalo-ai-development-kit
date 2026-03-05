@@ -1,10 +1,10 @@
 ---
-name: generate-data-ui-inventory
+name: sdlc-generate-data-ui-inventory
 description: Generate a Data UI Inventory from a PRD and its Figma designs, cataloging all UI components, payloads, and implementation tasks
 disable-model-invocation: true
 ---
 
-# /generate-data-ui-inventory
+# /sdlc-generate-data-ui-inventory
 
 Generate a Data UI Inventory document in Notion. This artifact catalogs every
 UI component, its data payloads, library dependencies, and implementation tasks
@@ -286,7 +286,7 @@ $ARGUMENTS — A Notion URL or page ID pointing to an existing PRD.
   implementation progress. Every UI component that needs to be built must
   have a row in this database.
 - Tasks in Section 7 are a lightweight planning aid. The authoritative task
-  breakdown happens downstream via `/generate-task-breakdown`.
+  breakdown happens downstream via `/sdlc-generate-task-breakdown`.
 - This document must be detailed enough that an engineer can look at a
   component row, find its parent in the layout, see which library components
   to use, and know what data payload it receives — without opening Figma.

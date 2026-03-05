@@ -1,10 +1,10 @@
 ---
-name: generate-jotdown
+name: sdlc-generate-jotdown
 description: Generate a Jot Down Implementation Spec from a Scoping Doc and its linked PRD
 disable-model-invocation: true
 ---
 
-# /generate-jotdown
+# /sdlc-generate-jotdown
 
 Generate a Jot Down Implementation Spec from a Scoping Doc and its linked PRD.
 The Jot Down is the detailed technical blueprint that coding agents will use.

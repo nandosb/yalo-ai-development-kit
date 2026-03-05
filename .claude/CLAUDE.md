@@ -10,7 +10,7 @@ directory.
 ```
 ~/code/yalo/<project>/          <-- run `claude` from here
 ├── .claude/                    <-- this folder (copied from the kit repo)
-│   ├── skills/                 <-- slash commands (/generate-prd, etc.)
+│   ├── skills/                 <-- slash commands (/sdlc-generate-prd, etc.)
 │   ├── agents/                 <-- sub-agents (coding, test, documentator)
 │   ├── settings.json           <-- MCP servers + permissions
 │   └── CLAUDE.md               <-- this file

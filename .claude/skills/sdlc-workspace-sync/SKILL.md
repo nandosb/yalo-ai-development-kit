@@ -1,10 +1,10 @@
 ---
-name: workspace-sync
+name: sdlc-workspace-sync
 description: Scan the workspace directory and git-update all repositories
 disable-model-invocation: true
 ---
 
-# /workspace-sync
+# /sdlc-workspace-sync
 
 Discover all git repositories in the current workspace directory and update
 them. Runs the `workspace-sync.sh` script under the hood.
@@ -24,7 +24,7 @@ $ARGUMENTS — Optional mode flag:
 Execute the workspace-sync script with any flags passed through:
 
 ```bash
-.claude/scripts/workspace-sync.sh $ARGUMENTS
+.claude/scripts/sdlc-workspace-sync.sh $ARGUMENTS
 ```
 
 ### 2. Display the output
@@ -48,4 +48,4 @@ After the output, if any repos show:
 - In default (pull) mode it runs `git pull --rebase` on clean repos.
 - It skips dirty repos automatically to avoid conflicts.
 - It does NOT require workspace.yaml — it scans the filesystem directly.
-- The script must be executable (`chmod +x .claude/scripts/workspace-sync.sh`).
+- The script must be executable (`chmod +x .claude/scripts/sdlc-workspace-sync.sh`).

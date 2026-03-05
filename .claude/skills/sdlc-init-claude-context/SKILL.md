@@ -1,10 +1,10 @@
 ---
-name: init-claude-context
+name: sdlc-init-claude-context
 description: Generate CLAUDE.md and ARCHITECTURE.md for one, many, or all repositories in workspace.yaml
 disable-model-invocation: true
 ---
 
-# /init-claude-context
+# /sdlc-init-claude-context
 
 Generate `CLAUDE.md` and `ARCHITECTURE.md` for repositories so that all other
 skills and agents have the context they need to work effectively. Supports
@@ -117,7 +117,7 @@ $ARGUMENTS — One of:
 - **Always use the agent**: Every repo scan MUST go through the `codebase-scanner`
   agent — even when processing a single repository. Never scan or generate files
   inline. This guarantees consistent output regardless of whether the user runs
-  `/init-claude-context api-gateway` or `/init-claude-context --all`.
+  `/sdlc-init-claude-context api-gateway` or `/sdlc-init-claude-context --all`.
 - **Parallelism**: When scanning multiple repos, spawn all `codebase-scanner`
   agents in a single message so they run concurrently.
 - **Agent delegation**: All codebase scanning and file generation is done by the

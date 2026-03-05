@@ -1,10 +1,10 @@
 ---
-name: metrics
+name: sdlc-metrics
 description: Display usage metrics from local telemetry collected during Claude Code sessions
 disable-model-invocation: true
 ---
 
-# /metrics
+# /sdlc-metrics
 
 Display usage metrics and telemetry data from local JSONL event logs collected
 by the metrics-logger hook. Shows session counts, skill usage, agent activity,
@@ -31,7 +31,7 @@ Verify that `jq` is available:
 ```bash
 command -v jq
 ```
-If not found, tell the user: "The `/metrics` skill requires jq. Install it
+If not found, tell the user: "The `/sdlc-metrics` skill requires jq. Install it
 with `brew install jq` (macOS) or `apt install jq` (Linux)." Then stop.
 
 Check that `~/.claude/metrics/events/` exists and contains `.jsonl` files.
@@ -110,9 +110,9 @@ Skill Usage
 ──────────────────────────────────────────
 Skill                        Invocations
 ──────────────────────────────────────────
-/generate-prd                8
-/implement-task              5
-/init-claude-context         3
+/sdlc-generate-prd                8
+/sdlc-implement-task              5
+/sdlc-init-claude-context         3
 ```
 
 #### Agent activity
@@ -222,7 +222,7 @@ Compactions:         3 (2 auto, 1 manual)
 At the end of every report:
 ```
 Data: ~/.claude/metrics/events/
-Tip:  Run /metrics --today for today's activity only.
+Tip:  Run /sdlc-metrics --today for today's activity only.
 ```
 
 ## Important

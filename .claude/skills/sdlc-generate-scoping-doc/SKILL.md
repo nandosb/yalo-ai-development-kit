@@ -1,10 +1,10 @@
 ---
-name: generate-scoping-doc
+name: sdlc-generate-scoping-doc
 description: Generate a Scoping Document from a PRD
 disable-model-invocation: true
 ---
 
-# /generate-scoping-doc
+# /sdlc-generate-scoping-doc
 
 Generate a Scoping Document from a PRD. The Scoping Doc is the engineering
 team's response to "how will we build this?"

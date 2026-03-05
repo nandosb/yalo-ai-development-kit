@@ -17,7 +17,7 @@ The toolkit has three building blocks:
 
 | Component | Location | Purpose |
 |-----------|----------|---------|
-| **Skills** | `.claude/skills/` | Slash commands you invoke in Claude Code (e.g. `/generate-prd`) |
+| **Skills** | `.claude/skills/` | Slash commands you invoke in Claude Code (e.g. `/sdlc-generate-prd`) |
 | **Agents** | `.claude/agents/` | Autonomous sub-agents spawned by skills (Coding, Test, Documentator) |
 | **workspace.yaml** | Root | Central config: allowed repos, Linear team, Notion home, safety boundaries |
 
@@ -29,39 +29,39 @@ unreviewed work.
 ## The Pipeline
 
 ```
-/init-workspace ──────────────────────► Configured workspace.yaml
+/sdlc-init-workspace ──────────────────────► Configured workspace.yaml
     │                                    MCP servers verified
     │                                    (run once per project)
     ▼
 Feature Idea
     │
     ▼
-/generate-prd ──────────────────────► PRD (Notion)
+/sdlc-generate-prd ──────────────────────► PRD (Notion)
     │                                  11 sections, numbered IDs (G-x, REQ-xx, OQ-x)
     │                                  Human reviews & resolves all TBDs
     ▼
-/generate-scoping-doc ──────────────► Scoping Doc (Notion)
+/sdlc-generate-scoping-doc ──────────────► Scoping Doc (Notion)
     │                                  Context, Problem, Solution, Milestones, Risks
     │                                  Human reviews & resolves all TBDs
     ▼
 ┌─────────────────────────────────────────────────────┐
 │  Two parallel tracks (both feed into the Jot Down): │
 │                                                     │
-│  /generate-data-ui-inventory ──► Data UI Inventory   │
+│  /sdlc-generate-data-ui-inventory ──► Data UI Inventory   │
 │       (for features with UI)     Components DB,      │
 │                                  Payloads, Figma     │
 │                                                     │
-│  /generate-jotdown ────────────► Jot Down (Notion)   │
+│  /sdlc-generate-jotdown ────────────► Jot Down (Notion)   │
 │       (for all features)         DB changes, APIs,   │
 │                                  System design       │
 └─────────────────────────────────────────────────────┘
     │                                  Human reviews & resolves all TBDs
     ▼
-/generate-task-breakdown ───────────► Linear Issues
+/sdlc-generate-task-breakdown ───────────► Linear Issues
     │                                  Parent epic + sub-issues with PERT estimates,
     │                                  dependencies, and sequencing
     ▼
-/implement-task [LINEAR-ID] ────────► Code + Tests + Docs (GitHub branch)
+/sdlc-implement-task [LINEAR-ID] ────────► Code + Tests + Docs (GitHub branch)
     │
     │   ┌──────────────────────────────────────────┐
     │   │  Coding Agent → writes code + tests      │
@@ -75,7 +75,7 @@ Human Review ──────────────────────�
 
 ## Skills Reference
 
-### `/init-workspace`
+### `/sdlc-init-workspace`
 
 Interactive setup wizard that configures `workspace.yaml` and verifies MCP
 server connectivity. **Run this first** when setting up a new project directory.
@@ -86,7 +86,7 @@ Idempotent — only asks for missing values, always reports status.
 
 ---
 
-### `/init-claude-context <repo-name>`
+### `/sdlc-init-claude-context <repo-name>`
 
 Scans a repository and generates a `CLAUDE.md` file with codebase context,
 architecture decisions, coding conventions, and testing patterns. Run this
@@ -97,7 +97,7 @@ on every repo before using pipeline skills.
 
 ---
 
-### `/generate-prd <feature description>`
+### `/sdlc-generate-prd <feature description>`
 
 Generates a Product Requirements Document in Notion. Asks clarifying questions
 about business case, personas, scope, and success metrics before writing.
@@ -107,7 +107,7 @@ about business case, personas, scope, and success metrics before writing.
 
 ---
 
-### `/generate-scoping-doc <PRD Notion URL>`
+### `/sdlc-generate-scoping-doc <PRD Notion URL>`
 
 Generates an engineering Scoping Document from a PRD. Reads the target repos'
 `CLAUDE.md` files to ground the scoping in the actual codebase.
@@ -118,7 +118,7 @@ Generates an engineering Scoping Document from a PRD. Reads the target repos'
 
 ---
 
-### `/generate-data-ui-inventory <PRD Notion URL>`
+### `/sdlc-generate-data-ui-inventory <PRD Notion URL>`
 
 Generates a Data UI Inventory cataloging all frontend components, their data
 payloads, and implementation tasks. Uses Figma MCP to pull design data
@@ -130,7 +130,7 @@ directly from the linked Figma file.
 
 ---
 
-### `/generate-jotdown <Scoping Doc Notion URL>`
+### `/sdlc-generate-jotdown <Scoping Doc Notion URL>`
 
 Generates a Jot Down Implementation Spec — the detailed technical blueprint
 that coding agents use. Includes database model changes, API specs, system
@@ -142,7 +142,7 @@ design, service interactions, and deployment stages.
 
 ---
 
-### `/generate-task-breakdown <Jot Down Notion URL>`
+### `/sdlc-generate-task-breakdown <Jot Down Notion URL>`
 
 Decomposes a Jot Down into Linear issues with PERT estimates, dependency
 sequencing, and critical path analysis. Asks the user to select a Linear
@@ -154,7 +154,7 @@ project before creating any issues.
 
 ---
 
-### `/implement-task <LINEAR-ID>`
+### `/sdlc-implement-task <LINEAR-ID>`
 
 Orchestrates the autonomous coding loop. Spawns three agents in sequence:
 
@@ -167,7 +167,7 @@ Orchestrates the autonomous coding loop. Spawns three agents in sequence:
 
 ---
 
-### `/metrics`
+### `/sdlc-metrics`
 
 Display usage metrics from local telemetry data collected during Claude Code
 sessions. Shows session counts, skill usage rankings, agent activity, tool
@@ -179,7 +179,7 @@ frequency, MCP call counts, failure rates, and context pressure.
 
 ---
 
-### `/workspace-sync`
+### `/sdlc-workspace-sync`
 
 Scan the parent directory and git-update all sibling repositories. Discovers
 every first-level git repo automatically — no workspace.yaml needed.
@@ -214,7 +214,7 @@ alongside the repositories they work on:
 - [jq](https://jqlang.github.io/jq/) — required for metrics collection (`brew install jq`)
 - Git SSH access to your team's repositories
 - Your team's Linear team name and Notion home page URL
-- (Optional) Figma account for `/generate-data-ui-inventory`
+- (Optional) Figma account for `/sdlc-generate-data-ui-inventory`
 
 ### Quick Start
 
@@ -239,7 +239,7 @@ claude
 ```
 
 ```
-/init-workspace
+/sdlc-init-workspace
 ```
 
 The wizard will configure your `workspace.yaml` (Linear team, Notion home
@@ -249,9 +249,9 @@ through sign-in for any MCP servers that need authentication.
 After setup, initialize your repos and start building:
 
 ```
-/init-claude-context api-gateway
-/init-claude-context commerce-service
-/generate-prd We need to add a bulk export feature for campaign analytics...
+/sdlc-init-claude-context api-gateway
+/sdlc-init-claude-context commerce-service
+/sdlc-generate-prd We need to add a bulk export feature for campaign analytics...
 ```
 
 ### MCP Server Authentication
